@@ -1,0 +1,42 @@
+{
+  "source_repo": "ewine-project/UWB-LOS-NLOS-Data-Set",
+  "commit": "9a7e755a5a2ed2e2656bea89d8d0d74d7093553d",
+  "downloaded_on": "2026-10-22",
+  "files": [
+    {
+      "name": "uwb_dataset_part1.csv",
+      "sha256": "16ad94ca79b3f16e60f08e5e531a15577cbeaa24c5fca5a77c68d7137f49573f",
+      "size_bytes": 42974103
+    },
+    {
+      "name": "uwb_dataset_part2.csv",
+      "sha256": "bbd4b8915131e78ca30319755619adeae90d5a320a5606831b0c6e560a1cfc09",
+      "size_bytes": 42974777
+    },
+    {
+      "name": "uwb_dataset_part3.csv",
+      "sha256": "70f70bf0e6016250eb68541c3013a18291f6db02f5120e3f546dd537a29a0ab7",
+      "size_bytes": 42961897
+    },
+    {
+      "name": "uwb_dataset_part4.csv",
+      "sha256": "4b8234646a1c5183c95fa9d8f08c7a1cff6afb7acfcc513e1e86d031ca174733",
+      "size_bytes": 42980037
+    },
+    {
+      "name": "uwb_dataset_part5.csv",
+      "sha256": "336bc71f962979c75e3f9290efc4f33385ca8d78e05b91c166afdabfe724e88c",
+      "size_bytes": 42971506
+    },
+    {
+      "name": "uwb_dataset_part6.csv",
+      "sha256": "593f1e611401bd3066baead053e4180e9e6874f3b5210658d866a51b70c92405",
+      "size_bytes": 42975730
+    },
+    {
+      "name": "uwb_dataset_part7.csv",
+      "sha256": "f664b5a71394c506e332557d81f7f750c443b223787a1a368633669f9c1e2410",
+      "size_bytes": 42977885
+    }
+  ]
+}

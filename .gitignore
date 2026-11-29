@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Datasets and experiment artifacts
+data/raw/
+data/processed/
+mlruns/
+*.h5
+*.keras
+*.tflite
+
+# Firmware build outputs
+firmware/build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Training and evaluation outputs
+models/
+results/
+*.onnx
+*.pt
+*.npz

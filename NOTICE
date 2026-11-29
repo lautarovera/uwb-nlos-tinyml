@@ -1,0 +1,15 @@
+uwb-nlos-tinyml
+Copyright 2026 Lautaro Vera
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product works with the eWINE UWB LOS/NLOS Data Set
+(https://github.com/ewine-project/UWB-LOS-NLOS-Data-Set), SensorLab, Jožef
+Stefan Institute, licensed under CC BY 4.0. The dataset is not redistributed
+here; it is downloaded at a pinned commit and verified against
+data/manifest.json. Requested citation:
+
+K. Bregar, A. Hrovat and M. Mohorčič, "NLOS channel detection with multilayer
+perceptron in low-rate personal area networks for indoor localization accuracy
+improvement", Proc. 8th Jožef Stefan International Postgraduate School
+Students' Conference, Ljubljana, 2016.

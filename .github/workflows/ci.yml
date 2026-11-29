@@ -1,0 +1,15 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # Installs the package and the dev group only; the train group (TensorFlow) is not needed here.
+      - run: uv run --locked ruff check .
+      - run: uv run --locked pytest
