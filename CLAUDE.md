@@ -29,6 +29,7 @@ uv run python -m nlos.ingestion.split     # stratified 70/15/15, seed 42
 uv run --group train python -m nlos.modeling.pipeline --stage {baselines,reference,search,compress,final,all}
 uv run python -m nlos.evaluation.evaluate reports/models/gold.tflite [--fast] [--json out.json]
 uv run python -m nlos.evaluation.pareto   # reports/pareto.png
+uv run python -m nlos.evaluation.pruning_curve   # reports/pruning_curve.png
 uv run python -m nlos.deployment.vectors reports/models/<level>.tflite firmware/vectors/<level>
 firmware/run_qemu.sh <tflite-micro checkout> <out dir>   # needs arm-none-eabi-gcc and qemu-arm
 ```
