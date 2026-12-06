@@ -1,0 +1,697 @@
+{
+  "Bronze": {
+    "selected": "std_f16-32-32_k7-5-3_qat",
+    "technique": "QAT int8",
+    "config": {
+      "filters": [
+        16,
+        32,
+        32
+      ],
+      "kernels": [
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "test_f1_mean": 0.8266030176308341,
+    "test_f1_std": 0.0010410639684696379,
+    "runs": [
+      {
+        "model": "bronze_seed0.tflite",
+        "static": {
+          "size_bytes": 12776,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12776,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.82796232027764,
+          "balanced_accuracy": 0.8347818530776322,
+          "auc": 0.9077150111075849,
+          "confusion": [
+            [
+              2755,
+              396
+            ],
+            [
+              645,
+              2505
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.02536960505203309
+      },
+      {
+        "model": "bronze_seed1.tflite",
+        "static": {
+          "size_bytes": 12800,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12800,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8254335260115607,
+          "balanced_accuracy": 0.8322426742832962,
+          "auc": 0.9079763038188935,
+          "confusion": [
+            [
+              2745,
+              406
+            ],
+            [
+              651,
+              2499
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.025382139207607027
+      },
+      {
+        "model": "bronze_seed2.tflite",
+        "static": {
+          "size_bytes": 12800,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12800,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8264132066033016,
+          "balanced_accuracy": 0.8347804929651962,
+          "auc": 0.906690846443306,
+          "confusion": [
+            [
+              2782,
+              369
+            ],
+            [
+              672,
+              2478
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.025382139207607027
+      }
+    ]
+  },
+  "Silver": {
+    "selected": "std_f16-32-32_k7-5-3_qat",
+    "technique": "QAT int8",
+    "config": {
+      "filters": [
+        16,
+        32,
+        32
+      ],
+      "kernels": [
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "test_f1_mean": 0.8266719155664565,
+    "test_f1_std": 0.001131642315404293,
+    "runs": [
+      {
+        "model": "silver_seed0.tflite",
+        "static": {
+          "size_bytes": 12848,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12848,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.828169014084507,
+          "balanced_accuracy": 0.8354162699672062,
+          "auc": 0.9056937329041421,
+          "confusion": [
+            [
+              2765,
+              386
+            ],
+            [
+              651,
+              2499
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.025407207518754908
+      },
+      {
+        "model": "silver_seed1.tflite",
+        "static": {
+          "size_bytes": 12864,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12864,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8254335260115607,
+          "balanced_accuracy": 0.8322426742832962,
+          "auc": 0.9079763038188935,
+          "confusion": [
+            [
+              2745,
+              406
+            ],
+            [
+              651,
+              2499
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.025415563622470865
+      },
+      {
+        "model": "silver_seed2.tflite",
+        "static": {
+          "size_bytes": 12864,
+          "params": 6433,
+          "macs": 164768,
+          "peak_bytes": 2432,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 12864,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 2432,
+          "latency_estimate_ms": [
+            4.436061538461538,
+            7.604676923076924
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8264132066033016,
+          "balanced_accuracy": 0.8347804929651962,
+          "auc": 0.906690846443306,
+          "confusion": [
+            [
+              2782,
+              369
+            ],
+            [
+              672,
+              2478
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver"
+        ],
+        "score": 0.025415563622470865
+      }
+    ]
+  },
+  "Gold": {
+    "selected": "std_f16-32-32-32_k9-7-5-3_pruned50",
+    "technique": "structured pruning (keep 50%), PTQ int8",
+    "config": {
+      "filters": [
+        8,
+        16,
+        16,
+        16
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "test_f1_mean": 0.8301953563550022,
+    "test_f1_std": 0.005873893296303061,
+    "runs": [
+      {
+        "model": "gold_seed0.tflite",
+        "static": {
+          "size_bytes": 9304,
+          "params": 3233,
+          "macs": 71680,
+          "peak_bytes": 1216,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 9304,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 1216,
+          "latency_estimate_ms": [
+            1.929846153846154,
+            3.3083076923076926
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8242692046227057,
+          "balanced_accuracy": 0.8358885816042274,
+          "auc": 0.9075905860069617,
+          "confusion": [
+            [
+              2842,
+              309
+            ],
+            [
+              725,
+              2425
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver",
+          "Gold"
+        ],
+        "score": 0.012993052552438551
+      },
+      {
+        "model": "gold_seed1.tflite",
+        "static": {
+          "size_bytes": 9304,
+          "params": 3233,
+          "macs": 71680,
+          "peak_bytes": 1216,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 9304,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 1216,
+          "latency_estimate_ms": [
+            1.929846153846154,
+            3.3083076923076926
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8281171548117154,
+          "balanced_accuracy": 0.8370018084457944,
+          "auc": 0.9089831396432476,
+          "confusion": [
+            [
+              2800,
+              351
+            ],
+            [
+              676,
+              2474
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver",
+          "Gold"
+        ],
+        "score": 0.012993052552438551
+      },
+      {
+        "model": "gold_seed2.tflite",
+        "static": {
+          "size_bytes": 9304,
+          "params": 3233,
+          "macs": 71680,
+          "peak_bytes": 1216,
+          "peak_op": "CONV_2D (op 1)",
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ]
+        },
+        "target": {
+          "ops": [
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "CONV_2D",
+            "RESHAPE",
+            "FULLY_CONNECTED"
+          ],
+          "unsupported_ops": [],
+          "cmsis_nn_ops": [
+            "CONV_2D",
+            "FULLY_CONNECTED"
+          ],
+          "reference_kernel_ops": [
+            "RESHAPE"
+          ],
+          "int8_issues": [],
+          "runs_on_tflm": true,
+          "fully_int8": true
+        },
+        "memory": {
+          "model_flash_bytes": 9304,
+          "model_flash_limit_bytes": 65536,
+          "activation_peak_bytes": 1216,
+          "latency_estimate_ms": [
+            1.929846153846154,
+            3.3083076923076926
+          ],
+          "firmware": null,
+          "model_fits": true
+        },
+        "quality": {
+          "split": "test",
+          "f1": 0.8381997096305855,
+          "balanced_accuracy": 0.8408163697087848,
+          "auc": 0.9125225551978965,
+          "confusion": [
+            [
+              2700,
+              451
+            ],
+            [
+              552,
+              2598
+            ]
+          ]
+        },
+        "levels_met": [
+          "Bronze",
+          "Silver",
+          "Gold"
+        ],
+        "score": 0.012993052552438551
+      }
+    ]
+  }
+}

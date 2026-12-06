@@ -1,0 +1,254 @@
+[
+  {
+    "name": "std_f16-32-32-32_k9-7-5-3_qat",
+    "technique": "QAT int8",
+    "tflite": "models/std_f16-32-32-32_k9-7-5-3_qat.tflite",
+    "size_bytes": 20696,
+    "params": 12353,
+    "macs": 275456,
+    "peak_bytes": 2432,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8405990016638936,
+    "val_bacc_tflite": 0.847936507936508,
+    "config": {
+      "filters": [
+        16,
+        32,
+        32,
+        32
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32-32_k9-7-5-3"
+  },
+  {
+    "name": "std_f16-32-32-32_k9-7-5-3_kd",
+    "technique": "distillation, PTQ int8",
+    "tflite": "models/std_f16-32-32-32_k9-7-5-3_kd.tflite",
+    "size_bytes": 19912,
+    "params": 12353,
+    "macs": 275456,
+    "peak_bytes": 2432,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8378196500672948,
+    "val_bacc_tflite": 0.846984126984127,
+    "config": {
+      "filters": [
+        16,
+        32,
+        32,
+        32
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32-32_k9-7-5-3"
+  },
+  {
+    "name": "std_f16-32-32_k7-5-3_qat",
+    "technique": "QAT int8",
+    "tflite": "models/std_f16-32-32_k7-5-3_qat.tflite",
+    "size_bytes": 12864,
+    "params": 6433,
+    "macs": 164768,
+    "peak_bytes": 2432,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.843134006957098,
+    "val_bacc_tflite": 0.8496825396825397,
+    "config": {
+      "filters": [
+        16,
+        32,
+        32
+      ],
+      "kernels": [
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32_k7-5-3"
+  },
+  {
+    "name": "std_f16-32-32_k7-5-3_kd",
+    "technique": "distillation, PTQ int8",
+    "tflite": "models/std_f16-32-32_k7-5-3_kd.tflite",
+    "size_bytes": 12208,
+    "params": 6433,
+    "macs": 164768,
+    "peak_bytes": 2432,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8348825418286294,
+    "val_bacc_tflite": 0.8449206349206348,
+    "config": {
+      "filters": [
+        16,
+        32,
+        32
+      ],
+      "kernels": [
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32_k7-5-3"
+  },
+  {
+    "name": "std_f8-16-16-16_k7-5-3-3_qat",
+    "technique": "QAT int8",
+    "tflite": "models/std_f8-16-16-16_k7-5-3-3_qat.tflite",
+    "size_bytes": 9160,
+    "params": 2449,
+    "macs": 51008,
+    "peak_bytes": 1216,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8331103678929765,
+    "val_bacc_tflite": 0.8415873015873017,
+    "config": {
+      "filters": [
+        8,
+        16,
+        16,
+        16
+      ],
+      "kernels": [
+        7,
+        5,
+        3,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f8-16-16-16_k7-5-3-3"
+  },
+  {
+    "name": "std_f8-16-16-16_k7-5-3-3_kd",
+    "technique": "distillation, PTQ int8",
+    "tflite": "models/std_f8-16-16-16_k7-5-3-3_kd.tflite",
+    "size_bytes": 8472,
+    "params": 2449,
+    "macs": 51008,
+    "peak_bytes": 1216,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8340538742933156,
+    "val_bacc_tflite": 0.8415873015873017,
+    "config": {
+      "filters": [
+        8,
+        16,
+        16,
+        16
+      ],
+      "kernels": [
+        7,
+        5,
+        3,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f8-16-16-16_k7-5-3-3"
+  },
+  {
+    "name": "std_f16-32-32-32_k9-7-5-3_pruned50",
+    "technique": "structured pruning (keep 50%), PTQ int8",
+    "tflite": "models/std_f16-32-32-32_k9-7-5-3_pruned50.tflite",
+    "size_bytes": 9304,
+    "params": 3233,
+    "macs": 71680,
+    "peak_bytes": 1216,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.8351391898649775,
+    "val_bacc_tflite": 0.843015873015873,
+    "config": {
+      "filters": [
+        8,
+        16,
+        16,
+        16
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32-32_k9-7-5-3",
+    "base_config": {
+      "filters": [
+        16,
+        32,
+        32,
+        32
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "keep": 0.5
+  },
+  {
+    "name": "std_f16-32-32-32_k9-7-5-3_pruned25",
+    "technique": "structured pruning (keep 25%), PTQ int8",
+    "tflite": "models/std_f16-32-32-32_k9-7-5-3_pruned25.tflite",
+    "size_bytes": 6016,
+    "params": 881,
+    "macs": 19328,
+    "peak_bytes": 608,
+    "peak_op": "CONV_2D (op 1)",
+    "val_f1_tflite": 0.824773413897281,
+    "val_bacc_tflite": 0.8342857142857143,
+    "config": {
+      "filters": [
+        4,
+        8,
+        8,
+        8
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "base": "std_f16-32-32-32_k9-7-5-3",
+    "base_config": {
+      "filters": [
+        16,
+        32,
+        32,
+        32
+      ],
+      "kernels": [
+        9,
+        7,
+        5,
+        3
+      ],
+      "separable": false
+    },
+    "keep": 0.25
+  }
+]
