@@ -225,14 +225,14 @@
     ]
   },
   "Silver": {
-    "selected": "std_f16-32-32-32_k7-5-3-3_pruned50",
-    "technique": "structured pruning (keep 50%), PTQ int8",
+    "selected": "std_f16-32-32-32_k7-5-3-3_pruned60",
+    "technique": "structured pruning (keep 60%), PTQ int8",
     "config": {
       "filters": [
-        8,
-        16,
-        16,
-        16
+        10,
+        19,
+        19,
+        19
       ],
       "kernels": [
         7,
@@ -242,16 +242,16 @@
       ],
       "separable": false
     },
-    "test_f1_mean": 0.8222725147009361,
-    "test_f1_std": 0.0006891448855789855,
+    "test_f1_mean": 0.8269861068638907,
+    "test_f1_std": 0.002218024543413017,
     "runs": [
       {
         "model": "silver_seed0.tflite",
         "static": {
-          "size_bytes": 8520,
-          "params": 2449,
-          "macs": 51008,
-          "peak_bytes": 1216,
+          "size_bytes": 9816,
+          "params": 3444,
+          "macs": 73017,
+          "peak_bytes": 1482,
           "peak_op": "CONV_2D (op 1)",
           "ops": [
             "CONV_2D",
@@ -284,46 +284,45 @@
           "fully_int8": true
         },
         "memory": {
-          "model_flash_bytes": 8520,
+          "model_flash_bytes": 9816,
           "model_flash_limit_bytes": 65536,
-          "activation_peak_bytes": 1216,
+          "activation_peak_bytes": 1482,
           "latency_estimate_ms": [
-            1.3732923076923078,
-            2.3542153846153844
+            1.9658423076923075,
+            3.370015384615385
           ],
           "firmware": null,
           "model_fits": true
         },
         "quality": {
           "split": "test",
-          "f1": 0.8220858895705522,
-          "balanced_accuracy": 0.8343011288933218,
-          "auc": 0.9055758564930256,
+          "f1": 0.8241557145233738,
+          "balanced_accuracy": 0.8322415660435336,
+          "auc": 0.907030924926831,
           "confusion": [
             [
-              2845,
-              306
+              2767,
+              384
             ],
             [
-              738,
-              2412
+              673,
+              2477
             ]
           ]
         },
         "levels_met": [
           "Bronze",
-          "Silver",
-          "Gold"
+          "Silver"
         ],
-        "score": 0.01023782224532132
+        "score": 0.013412165629566746
       },
       {
         "model": "silver_seed1.tflite",
         "static": {
-          "size_bytes": 8520,
-          "params": 2449,
-          "macs": 51008,
-          "peak_bytes": 1216,
+          "size_bytes": 9816,
+          "params": 3444,
+          "macs": 73017,
+          "peak_bytes": 1482,
           "peak_op": "CONV_2D (op 1)",
           "ops": [
             "CONV_2D",
@@ -356,46 +355,45 @@
           "fully_int8": true
         },
         "memory": {
-          "model_flash_bytes": 8520,
+          "model_flash_bytes": 9816,
           "model_flash_limit_bytes": 65536,
-          "activation_peak_bytes": 1216,
+          "activation_peak_bytes": 1482,
           "latency_estimate_ms": [
-            1.3732923076923078,
-            2.3542153846153844
+            1.9658423076923075,
+            3.370015384615385
           ],
           "firmware": null,
           "model_fits": true
         },
         "quality": {
           "split": "test",
-          "f1": 0.8215374195733153,
-          "balanced_accuracy": 0.8327150362948522,
-          "auc": 0.9081009304176553,
+          "f1": 0.8295722465476592,
+          "balanced_accuracy": 0.8393814510888455,
+          "auc": 0.9079357523184879,
           "confusion": [
             [
-              2821,
-              330
+              2826,
+              325
             ],
             [
-              724,
-              2426
+              687,
+              2463
             ]
           ]
         },
         "levels_met": [
           "Bronze",
-          "Silver",
-          "Gold"
+          "Silver"
         ],
-        "score": 0.01023782224532132
+        "score": 0.013412165629566746
       },
       {
         "model": "silver_seed2.tflite",
         "static": {
-          "size_bytes": 8520,
-          "params": 2449,
-          "macs": 51008,
-          "peak_bytes": 1216,
+          "size_bytes": 9824,
+          "params": 3444,
+          "macs": 73017,
+          "peak_bytes": 1482,
           "peak_op": "CONV_2D (op 1)",
           "ops": [
             "CONV_2D",
@@ -428,38 +426,37 @@
           "fully_int8": true
         },
         "memory": {
-          "model_flash_bytes": 8520,
+          "model_flash_bytes": 9824,
           "model_flash_limit_bytes": 65536,
-          "activation_peak_bytes": 1216,
+          "activation_peak_bytes": 1482,
           "latency_estimate_ms": [
-            1.3732923076923078,
-            2.3542153846153844
+            1.9658423076923075,
+            3.370015384615385
           ],
           "firmware": null,
           "model_fits": true
         },
         "quality": {
           "split": "test",
-          "f1": 0.8231942349589408,
-          "balanced_accuracy": 0.8325578677466967,
-          "auc": 0.9064782659070186,
+          "f1": 0.8272303595206392,
+          "balanced_accuracy": 0.8352568849395254,
+          "auc": 0.9086353538559188,
           "confusion": [
             [
-              2790,
-              361
+              2778,
+              373
             ],
             [
-              694,
-              2456
+              665,
+              2485
             ]
           ]
         },
         "levels_met": [
           "Bronze",
-          "Silver",
-          "Gold"
+          "Silver"
         ],
-        "score": 0.01023782224532132
+        "score": 0.013416343681424725
       }
     ]
   },

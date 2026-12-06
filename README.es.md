@@ -61,8 +61,10 @@ impone ningún requisito de producto ni ninguna hoja de datos.
    - **destilación** desde la referencia (temperatura 4, α 0,5): la referencia
      hace de *teacher* y el modelo compacto, el *student*, aprende a imitar
      sus salidas además de las etiquetas;
-   - **poda estructurada L1** del modelo más ancho, conservando el 50 % y el
-     25 % de los filtros, con reentrenamiento.
+   - **poda estructurada L1** del modelo más ancho: se quitan los filtros de
+     menor norma L1 en cada capa, y el resto se reentrena (*fine-tuning*).
+     Se barrieron ocho tasas de conservación de filtros (del 70 % al 10 %),
+     con 3 semillas cada una, para ver hasta dónde se puede comprimir.
 7. **Selección final.** Se elige el mejor modelo de cada nivel en validación,
    se reentrena con 3 semillas y se evalúa en test.
 8. **Despliegue.** El CI de GitHub Actions compila cada modelo con TFLM y
@@ -122,47 +124,88 @@ menor es mejor.
 | Referencia float32 | CNN + BiLSTM + atención | 935 kB | 4.406.208 | 38,0 kB | 0,847 | 0,924 | 1,000 | ninguno |
 | Referencia PTQ int8 | cuantización post-entrenamiento | 251 kB | 4.406.208 | 9,5 kB | 0,844 | 0,921 | 0,635 | ninguno |
 | **Bronce** | búsqueda + QAT | 12,5 kB | 164.768 | 2,4 kB | 0,821 ± 0,009 | 0,902 | 0,025 | Bronce |
-| **Plata / Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,822 ± 0,001 | 0,907 | 0,010 | Bronce, Plata, Oro |
+| **Plata** | búsqueda + poda 60 % + PTQ | 9,6 kB | 73.017 | 1,4 kB | 0,827 ± 0,002 | 0,908 | 0,013 | Bronce, Plata |
+| **Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,822 ± 0,001 | 0,907 | 0,010 | Bronce, Plata, Oro |
 
-Plata y Oro eligen la misma receta, así que despliegan el mismo modelo. Ese
-modelo ocupa 112 veces menos que la referencia y hace 86 veces menos MACs. A
-cambio pierde 2,5 puntos de F1. Le gana a la regla de 8 dB por 14 puntos.
+Plata y Oro son modelos distintos. Plata es el modelo podado más cercano a su
+propio límite de MACs (73.017 de 108.333). Su ventaja de 0,5 puntos de F1 en
+test sobre Oro equivale a unas dos desviaciones estándar de tres semillas:
+sugiere una mejora, pero no la demuestra.
+
+El modelo de Oro ocupa 112 veces menos que la referencia y hace 86 veces menos
+MACs. A cambio pierde 2,5 puntos de F1. Le gana a la regla de 8 dB por 14
+puntos.
 
 ![F1 en validación contra el score de compresión](reports/pareto.png)
 
-El gráfico muestra los 26 modelos entrenados y su frente de Pareto (los
+El gráfico muestra los 32 modelos entrenados y su frente de Pareto (los
 modelos que ningún otro supera a la vez en F1 y en costo) (F1 en
 validación contra score). El detalle por paso de compresión está en el
 [README en inglés](README.md#compression-steps-validation-set-one-seed) y en
 [reports/results/](reports/results/).
+
+### Hasta dónde se puede comprimir (validación, 3 semillas)
+
+Se podó el mismo modelo base (195.200 MACs) conservando una fracción de sus
+filtros. Cada punto es el promedio de 3 semillas, con una desviación estándar.
+
+| Filtros conservados | MACs | Tamaño | F1 (val), media ± desvío |
+|---:|---:|---:|---:|
+| 100 % | 195.200 | 16,4 kB | 0,8415 ± 0,0042 |
+| 70 % | 94.160 | 10,9 kB | 0,8408 ± 0,0012 |
+| 60 % | 73.017 | 9,6 kB | 0,8421 ± 0,0004 |
+| 50 % | 51.008 | 8,3 kB | 0,8375 ± 0,0042 |
+| 40 % | 32.845 | 7,2 kB | 0,8257 ± 0,0007 |
+| 30 % | 20.960 | 6,4 kB | 0,8238 ± 0,0051 |
+| 25 % | 13.856 | 5,7 kB | 0,8206 ± 0,0026 |
+| 20 % | 9.880 | 5,3 kB | 0,8123 ± 0,0016 |
+| 10 % | 6.600 | 5,0 kB | 0,7954 ± 0,0085 |
+
+![F1 en validación contra MACs para cada tasa de conservación](reports/pruning_curve.png)
+
+El F1 se mantiene entre 0,838 y 0,842 desde 195 k hasta 51 k MACs. La primera
+caída clara (1,2 puntos) ocurre entre 51 k y 33 k MACs. Con 10 % de los
+filtros, donde cada capa llega al piso de 4 filtros, el F1 es 0,795: queda
+debajo del mínimo de 0,80. Los resultados salen de
+[reports/results/pruning_sweep.json](reports/results/pruning_sweep.json).
 
 ### En el Cortex-M33 emulado (CI)
 
 | Nivel | Arena medida | Coincidencia con la PC |
 |---|---:|---|
 | Bronce | 4.516 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
-| Plata | 3.124 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
+| Plata | 3.588 B | 64/64 decisiones, diferencia máxima 0 pasos int8 |
 | Oro | 3.124 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
 
 Los tres grafos usan solo `CONV_2D` y `FULLY_CONNECTED`, que corren en
 CMSIS-NN, y `RESHAPE`. La latencia estimada en el RW612 (no medida) es:
-- Plata/Oro: 1,4-2,4 ms;
+- Oro: 1,4-2,4 ms;
+- Plata: 2,0-3,4 ms;
 - Bronce: 4,4-7,6 ms.
 
 ## 5. Qué funcionó y qué no
 
 - **La búsqueda de arquitectura hizo la mayor parte.** Una CNN de 3 capas
   conserva el 98 % del F1 de validación de la referencia con 1/27 de sus MACs.
-- **La poda estructurada dio el mejor compromiso.** Reducir a la mitad los
-  filtros del modelo estándar más ancho y reentrenarlo dio el modelo de Plata
-  y Oro. Tiene la misma arquitectura que un modelo de la búsqueda, pero partir
-  de los pesos podados dio 0,9 puntos más en validación que entrenarlo desde
-  cero. En test iguala a Bronce con menos de un tercio de sus MACs.
+- **La poda estructurada dio el mejor compromiso.** Quitar el 40 % o el 50 %
+  de los filtros del modelo estándar más ancho y reentrenarlo dio los modelos
+  de Plata y Oro. Tienen la misma arquitectura que un modelo de la búsqueda,
+  pero partir de los pesos podados dio 0,9 puntos más en validación que
+  entrenarlo desde cero. En test, Oro iguala a Bronce con menos de un tercio de
+  sus MACs.
+- **Se puede comprimir más, hasta un punto de quiebre.** El F1 de validación
+  queda entre 0,838 y 0,842 al bajar de 195 k a 51 k MACs (3,8 veces menos). La
+  primera pérdida clara es de 1,2 puntos entre 51 k y 33 k MACs. Con 14 k MACs
+  el F1 es 0,821 y con 9,9 k es 0,812. Con 6,6 k MACs cae a 0,795, debajo del
+  mínimo de 0,80. El archivo deja de achicarse cerca de 5 kB, así que por
+  debajo de 10 k MACs los MACs bajan más rápido que el tamaño. Límites: solo
+  validación, solo varía la cantidad de filtros y es una única familia de
+  arquitecturas.
 - **QAT mejoró en validación, pero no en test.** Sumó 0,4 puntos en validación
   al modelo compacto más grande, y por eso se eligió para Bronce. En test, con
-  tres semillas, quedó al nivel de Plata/Oro con el triple de MACs. El ruido de
-  selección con una sola semilla es del mismo orden que las diferencias entre
-  los modelos compactos.
+  tres semillas, quedó al nivel de Plata y Oro con entre dos y tres veces sus
+  MACs. El ruido de selección con una sola semilla es del mismo orden que las
+  diferencias entre los modelos compactos.
 - **La destilación no ayudó.** Todos los modelos destilados (el *student* de la
   destilación) quedaron entre 0,2 y 0,4 puntos por debajo del mismo modelo
   entrenado sin destilar.
@@ -259,6 +302,7 @@ uv run python -m nlos.ingestion.split             # división 70/15/15 con semil
 uv run --group train python -m nlos.modeling.pipeline --stage all
 uv run python -m nlos.evaluation.evaluate reports/models/gold.tflite
 uv run python -m nlos.evaluation.pareto           # reports/pareto.png
+uv run python -m nlos.evaluation.pruning_curve    # reports/pruning_curve.png
 firmware/run_qemu.sh tflm firmware-out            # requiere el compilador Arm y QEMU
 ```
 

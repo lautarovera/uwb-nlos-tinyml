@@ -17,8 +17,8 @@ the network into an **int8 model** small and fast enough to run with
 [CMSIS-NN](https://github.com/ARM-software/CMSIS-NN) on an **Arm Cortex-M33**
 host, the NXP RW612, next to an NXP Trimension SR250 UWB radio.
 
-> **Status:** second complete run, with levels derived from the latency
-> budget. The Gold model is an 8.3 kB int8 file with 51k MACs and test F1
+> **Status:** third complete run: levels derived from the latency budget, and a
+> pruning sweep that shows how far the model can shrink. The Gold model is an 8.3 kB int8 file with 51k MACs and test F1
 > 0.822, against 0.847 for a float reference 112 times larger. It runs on an
 > emulated Cortex-M33 with the same decisions as the PC. It has not been
 > measured on a board yet.
@@ -102,9 +102,13 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 | Reference, float32 | CNN + BiLSTM + attention | 935 kB | 237,828 | 4,406,208 | 38.0 kB | 0.847 | 0.852 | 0.924 | 1.000 | none |
 | Reference, PTQ int8 | post-training quantization | 251 kB | 237,828 | 4,406,208 | 9.5 kB | 0.844 | 0.849 | 0.921 | 0.635 | none |
 | **Bronze** | search + QAT | 12.5 kB | 6,433 | 164,768 | 2.4 kB | 0.821 ± 0.009 | 0.831 | 0.902 | 0.025 | Bronze |
-| **Silver / Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.822 ± 0.001 | 0.833 | 0.907 | 0.010 | Bronze, Silver, Gold |
+| **Silver** | search + structured pruning (60 %) + PTQ | 9.6 kB | 3,444 | 73,017 | 1.4 kB | 0.827 ± 0.002 | 0.836 | 0.908 | 0.013 | Bronze, Silver |
+| **Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.822 ± 0.001 | 0.833 | 0.907 | 0.010 | Bronze, Silver, Gold |
 
-- Silver and Gold select the same recipe, so they deploy the same model.
+- Silver and Gold are different models. Silver is the pruned model closest to
+  its own MAC limit (73,017 of 108,333). Its 0.5-point lead in test F1 over
+  Gold is about two standard deviations of three seeds, so it is suggestive,
+  not conclusive.
 - The reference rows use one seed.
 - The baselines work on the same windows: B1 uses the first-path ratio, and
   logistic regression uses six features computed from the window.
@@ -119,10 +123,34 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 | Architecture search (16 configurations under 216,666 MACs), PTQ | `std_f16-32-32_k7-5-3` | 12.0 kB | 164,768 | 0.839 |
 | QAT of the best search model per level | `std_f16-32-32_k7-5-3` | 12.6 kB | 164,768 | 0.843 |
 | Distillation from the reference, PTQ | `std_f16-32-32_k7-5-3` | 11.9 kB | 164,768 | 0.835 |
-| Structured L1 pruning, keep 50 % of the filters | from `std_f16-32-32-32_k7-5-3-3` | 8.3 kB | 51,008 | 0.836 |
+| Structured L1 pruning, keep 60 % of the filters | from `std_f16-32-32-32_k7-5-3-3` | 9.6 kB | 73,017 | 0.842 |
+| Structured L1 pruning, keep 50 % | same | 8.3 kB | 51,008 | 0.836 |
 | Structured L1 pruning, keep 25 % | same | 5.7 kB | 13,856 | 0.824 |
 
 ![F1 on validation against the compression score](reports/pareto.png)
+
+### How far can it be compressed (validation set, 3 seeds)
+
+Pruning removes the filters with the smallest L1 norm in every layer, keeps the
+rest of the weights, and fine-tunes. The sweep prunes the same base model at
+eight keep ratios, with three seeds each (the 100 % row is the unpruned base):
+
+| Filters kept | MACs | Size | F1 (val), mean ± std |
+|---:|---:|---:|---:|
+| 100 % | 195,200 | 16.4 kB | 0.8415 ± 0.0042 |
+| 70 % | 94,160 | 10.9 kB | 0.8408 ± 0.0012 |
+| 60 % | 73,017 | 9.6 kB | 0.8421 ± 0.0004 |
+| 50 % | 51,008 | 8.3 kB | 0.8375 ± 0.0042 |
+| 40 % | 32,845 | 7.2 kB | 0.8257 ± 0.0007 |
+| 30 % | 20,960 | 6.4 kB | 0.8238 ± 0.0051 |
+| 25 % | 13,856 | 5.7 kB | 0.8206 ± 0.0026 |
+| 20 % | 9,880 | 5.3 kB | 0.8123 ± 0.0016 |
+| 10 % | 6,600 | 5.0 kB | 0.7954 ± 0.0085 |
+
+![F1 on validation against MACs for each keep ratio](reports/pruning_curve.png)
+
+Raw values are in
+[reports/results/pruning_sweep.json](reports/results/pruning_sweep.json).
 
 ### Target checks (GitHub Actions, workflow `Firmware`)
 
@@ -133,7 +161,7 @@ level:
 | Level | Arena (measured) | Parity with the PC | Test binary flash / RAM |
 |---|---:|---|---:|
 | Bronze | 4,516 B | 64/64 decisions, max diff 1 int8 step | 131,657 B / 68,552 B |
-| Silver | 3,124 B | 64/64 decisions, max diff 1 int8 step | 127,401 B / 68,552 B |
+| Silver | 3,588 B | 64/64 decisions, max diff 0 | 128,697 B / 68,552 B |
 | Gold | 3,124 B | 64/64 decisions, max diff 1 int8 step | 127,401 B / 68,552 B |
 
 - **Kernels:** all three graphs use only `CONV_2D` and `FULLY_CONNECTED` on
@@ -141,24 +169,32 @@ level:
 - **Binary sizes:** they include the test framework, the semihosting C library
   and a 64 kB static arena. They are upper bounds, not the footprint of the
   final application.
-- **Latency:** the RW612 estimate is 1.4-2.4 ms for Silver/Gold and
-  4.4-7.6 ms for Bronze. This is a hand estimate from the MACs; QEMU does not measure
-  time.
+- **Latency:** the RW612 estimate is 4.4-7.6 ms for Bronze, 2.0-3.4 ms for
+  Silver and 1.4-2.4 ms for Gold. This is a hand estimate from the MACs; QEMU
+  does not measure time.
 
 ### What worked and what did not
 
 - **Architecture search did most of the work.** A plain 3-layer CNN keeps
   98 % of the reference validation F1 with 1/27 of its MACs.
-- **Structured pruning gave the best trade-off.** The Silver/Gold model comes
-  from halving the filters of the widest standard searched model and
-  fine-tuning it. The result has the same architecture as a searched model,
+- **Structured pruning gave the best trade-off.** Silver and Gold come from
+  removing 40 % and 50 % of the filters of the widest standard searched model
+  and fine-tuning it. The result has the same architecture as a searched model,
   but starting from the pruned weights gave 0.9 points more on validation than
-  training it from scratch. On test it matches Bronze with less than a third
+  training it from scratch. On test, Gold matches Bronze with less than a third
   of its MACs.
+- **There is room to compress further, up to a knee.** Validation F1 stays
+  between 0.838 and 0.842 from 195k down to 51k MACs, a 3.8 times cut. The
+  first clear loss is 1.2 points between 51k and 33k MACs. At 14k MACs F1 is
+  0.821 and at 9.9k it is 0.812. At 6.6k MACs, where every layer is at the
+  4-filter floor, it is 0.795, below the 0.80 minimum. The file stops
+  shrinking at about 5 kB, so below 10k MACs the MACs fall faster than the
+  size. The limits: validation only, only the filter count varies, and one
+  architecture family.
 - **QAT helped on validation, not on test.** It added 0.4 F1 points on
   validation to the largest compact model, so Bronze chose it with one seed.
-  On test, with three seeds, it ends at the level of Silver/Gold with three
-  times the MACs. The selection noise is about as large as the differences
+  On test, with three seeds, it ends at the level of Silver and Gold with two
+  to three times the MACs. The selection noise is about as large as the differences
   between the compact models.
 - **Distillation did not help here.** Every distilled model landed 0.2-0.4
   points below the same model trained without distillation.
@@ -239,6 +275,7 @@ uv run --group train python -m nlos.modeling.pipeline --stage all
                                                   # baselines, reference, search, compress, final
 uv run python -m nlos.evaluation.evaluate reports/models/gold.tflite
 uv run python -m nlos.evaluation.pareto           # reports/pareto.png
+uv run python -m nlos.evaluation.pruning_curve    # reports/pruning_curve.png
 uv run python -m nlos.deployment.vectors reports/models/gold.tflite firmware/vectors/gold
 firmware/run_qemu.sh tflm firmware-out            # needs the Arm toolchain and QEMU
 ```
@@ -254,11 +291,11 @@ machines, so expect small differences in the last digit.
 | `src/nlos/ingestion/` | eWINE download at a pinned commit, reader, reproducible split, data-quality report |
 | `src/nlos/preprocessing/` | Input contract (first-path detector, window, noise-floor scaling) and channel features |
 | `src/nlos/modeling/` | Baselines, reference and compact models, training, pruning, distillation, PTQ and QAT, pipeline |
-| `src/nlos/evaluation/` | The evaluator, levels and Pareto plot |
+| `src/nlos/evaluation/` | The evaluator, levels, Pareto plot and pruning curve |
 | `src/nlos/deployment/` | Test vectors for the firmware, and the firmware report |
 | `firmware/` | LiteRT for Microcontrollers test, vectors per level, QEMU script |
 | `tests/` | Unit tests, mirroring `src/nlos/` |
-| `reports/` | Results (JSON), chosen models, Pareto plot, data-quality report |
+| `reports/` | Results (JSON), chosen models, Pareto plot, pruning curve, data-quality report |
 | `data/` | Dataset manifest (the data itself is not committed) |
 | `docs/` | Proposal |
 
