@@ -1,0 +1,91 @@
+{
+  "model": "reference_ptq.tflite",
+  "static": {
+    "size_bytes": 257472,
+    "params": 237828,
+    "macs": 4406208,
+    "peak_bytes": 9728,
+    "peak_op": "CONCATENATION (op 8)",
+    "ops": [
+      "CONV_2D",
+      "CONV_2D",
+      "CONV_2D",
+      "RESHAPE",
+      "REVERSE_V2",
+      "UNIDIRECTIONAL_SEQUENCE_LSTM",
+      "REVERSE_V2",
+      "UNIDIRECTIONAL_SEQUENCE_LSTM",
+      "CONCATENATION",
+      "FULLY_CONNECTED",
+      "RESHAPE",
+      "SOFTMAX",
+      "BATCH_MATMUL",
+      "FULLY_CONNECTED",
+      "FULLY_CONNECTED"
+    ]
+  },
+  "target": {
+    "ops": [
+      "CONV_2D",
+      "CONV_2D",
+      "CONV_2D",
+      "RESHAPE",
+      "REVERSE_V2",
+      "UNIDIRECTIONAL_SEQUENCE_LSTM",
+      "REVERSE_V2",
+      "UNIDIRECTIONAL_SEQUENCE_LSTM",
+      "CONCATENATION",
+      "FULLY_CONNECTED",
+      "RESHAPE",
+      "SOFTMAX",
+      "BATCH_MATMUL",
+      "FULLY_CONNECTED",
+      "FULLY_CONNECTED"
+    ],
+    "unsupported_ops": [],
+    "cmsis_nn_ops": [
+      "BATCH_MATMUL",
+      "CONV_2D",
+      "FULLY_CONNECTED",
+      "SOFTMAX",
+      "UNIDIRECTIONAL_SEQUENCE_LSTM"
+    ],
+    "reference_kernel_ops": [
+      "CONCATENATION",
+      "RESHAPE",
+      "REVERSE_V2"
+    ],
+    "int8_issues": [],
+    "runs_on_tflm": true,
+    "fully_int8": true
+  },
+  "memory": {
+    "model_flash_bytes": 257472,
+    "model_flash_limit_bytes": 65536,
+    "activation_peak_bytes": 9728,
+    "latency_estimate_ms": [
+      118.62867692307692,
+      203.36344615384616
+    ],
+    "firmware": null,
+    "model_fits": false
+  },
+  "quality": {
+    "split": "test",
+    "f1": 0.8440577806959948,
+    "balanced_accuracy": 0.8492250381587101,
+    "auc": 0.9206803584651886,
+    "confusion": [
+      [
+        2780,
+        371
+      ],
+      [
+        579,
+        2571
+      ]
+    ]
+  },
+  "levels_met": [],
+  "score": 0.6344664209972174
+}
