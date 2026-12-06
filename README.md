@@ -18,10 +18,10 @@ the network into an **int8 model** small and fast enough to run with
 host, the NXP RW612, next to an NXP Trimension SR250 UWB radio.
 
 > **Status:** third complete run: levels derived from the latency budget, and a
-> pruning sweep that shows how far the model can shrink. The Gold model is an 8.3 kB int8 file with 51k MACs and test F1
-> 0.822, against 0.847 for a float reference 112 times larger. It runs on an
-> emulated Cortex-M33 with the same decisions as the PC. It has not been
-> measured on a board yet.
+> pruning sweep that shows how far the model can shrink. The Gold model is an
+> 8.3 kB int8 file with 51k MACs and test F1 0.825, against 0.847 for a float
+> reference 112 times larger. It runs on an emulated Cortex-M33 with the same
+> decisions as the PC. It has not been measured on a board yet.
 
 ## Why it is hard
 
@@ -102,13 +102,13 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 | Reference, float32 | CNN + BiLSTM + attention | 935 kB | 237,828 | 4,406,208 | 38.0 kB | 0.847 | 0.852 | 0.924 | 1.000 | none |
 | Reference, PTQ int8 | post-training quantization | 251 kB | 237,828 | 4,406,208 | 9.5 kB | 0.844 | 0.849 | 0.921 | 0.635 | none |
 | **Bronze** | search + QAT | 12.5 kB | 6,433 | 164,768 | 2.4 kB | 0.821 ± 0.009 | 0.831 | 0.902 | 0.025 | Bronze |
-| **Silver** | search + structured pruning (60 %) + PTQ | 9.6 kB | 3,444 | 73,017 | 1.4 kB | 0.827 ± 0.002 | 0.836 | 0.908 | 0.013 | Bronze, Silver |
-| **Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.822 ± 0.001 | 0.833 | 0.907 | 0.010 | Bronze, Silver, Gold |
+| **Silver** | search + structured pruning (60 %) + PTQ | 9.6 kB | 3,444 | 73,017 | 1.4 kB | 0.828 ± 0.004 | 0.837 | 0.908 | 0.013 | Bronze, Silver |
+| **Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.825 ± 0.006 | 0.833 | 0.905 | 0.010 | Bronze, Silver, Gold |
 
 - Silver and Gold are different models. Silver is the pruned model closest to
-  its own MAC limit (73,017 of 108,333). Its 0.5-point lead in test F1 over
-  Gold is about two standard deviations of three seeds, so it is suggestive,
-  not conclusive.
+  its own MAC limit (73,017 of 108,333). On test it is 0.2 points above
+  Gold, well inside the spread of three seeds: the extra 22k MACs buy no
+  measurable quality.
 - The reference rows use one seed.
 - The baselines work on the same windows: B1 uses the first-path ratio, and
   logistic regression uses six features computed from the window.
@@ -162,7 +162,7 @@ level:
 |---|---:|---|---:|
 | Bronze | 4,516 B | 64/64 decisions, max diff 1 int8 step | 131,657 B / 68,552 B |
 | Silver | 3,588 B | 64/64 decisions, max diff 0 | 128,697 B / 68,552 B |
-| Gold | 3,124 B | 64/64 decisions, max diff 1 int8 step | 127,401 B / 68,552 B |
+| Gold | 3,124 B | 64/64 decisions, max diff 0 | 127,401 B / 68,552 B |
 
 - **Kernels:** all three graphs use only `CONV_2D` and `FULLY_CONNECTED` on
   CMSIS-NN, and `RESHAPE` on the reference kernel.
