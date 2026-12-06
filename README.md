@@ -147,7 +147,7 @@ level:
   one seed. On test, with three seeds, it ends 0.3 points below Gold. The
   selection noise is about as large as the differences between the compact
   models.
-- **Distillation did not help here.** Every distilled student landed within
+- **Distillation did not help here.** Every distilled model landed within
   0.4 points of the same model trained without distillation.
 - **PTQ is almost free for these models.** Float and int8 F1 differ by less
   than 0.5 points on every searched model, the reference included.

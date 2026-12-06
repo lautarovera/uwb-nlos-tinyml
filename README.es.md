@@ -54,7 +54,9 @@ Corre LiteRT for Microcontrollers (TFLM) con kernels CMSIS-NN.
    - Cada una se entrena y se cuantiza con PTQ int8.
 6. **Compresión.** Sobre el mejor candidato de cada nivel se aplicaron:
    - **QAT** (entrenamiento con cuantización simulada);
-   - **destilación** desde la referencia (temperatura 4, α 0,5);
+   - **destilación** desde la referencia (temperatura 4, α 0,5): la referencia
+     hace de *teacher* y el modelo compacto, el *student*, aprende a imitar
+     sus salidas además de las etiquetas;
    - **poda estructurada L1** del modelo más ancho, conservando el 50 % y el
      25 % de los filtros, con reentrenamiento.
 7. **Selección final.** Se elige el mejor modelo de cada nivel en validación,
@@ -136,8 +138,9 @@ CMSIS-NN, y `RESHAPE`. La latencia estimada en el RW612 (no medida) es:
   y por eso se eligió para Bronce y Plata. En test, con tres semillas, quedó
   0,3 puntos debajo de Oro. El ruido de selección con una sola semilla es del
   mismo orden que las diferencias entre los modelos compactos.
-- **La destilación no ayudó.** Todos los alumnos quedaron a menos de 0,4 puntos
-  del mismo modelo entrenado sin destilar.
+- **La destilación no ayudó.** Todos los modelos destilados (el *student* de la
+  destilación) quedaron a menos de 0,4 puntos del mismo modelo entrenado sin
+  destilar.
 - **PTQ es casi gratis acá.** Float e int8 difieren menos de 0,5 puntos en todos
   los modelos, incluida la referencia.
 - **El evaluador encontró dos errores:**
