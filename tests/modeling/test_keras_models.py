@@ -13,6 +13,7 @@ from nlos.modeling.macs import compact_cost  # noqa: E402
 from nlos.modeling.models import build_compact  # noqa: E402
 from nlos.modeling.prune import MIN_FILTERS, prune_compact  # noqa: E402
 from nlos.modeling.train import as_model_input  # noqa: E402
+from nlos.preprocessing.dataset import Subset  # noqa: E402
 
 LENGTH = 152
 
@@ -46,6 +47,30 @@ def test_pruning_at_full_width_reproduces_the_model():
     same, _ = prune_compact(model, config, 1.0, LENGTH)
     x = as_model_input(np.random.default_rng(1).normal(size=(4, LENGTH)))
     np.testing.assert_allclose(model(x).numpy(), same(x).numpy(), rtol=1e-5, atol=1e-5)
+
+
+def test_final_rebuild_of_a_pruned_recipe_reproduces_the_selected_candidate(monkeypatch):
+    """Seed 0 in ``final`` must give back the candidate pruned in ``compress``.
+
+    Training is stubbed out, so the weights are the seeded initial ones: any extra model
+    built between ``set_seed`` and the base would change them.
+    """
+    from nlos.modeling import pipeline
+
+    monkeypatch.setattr(pipeline, "fit", lambda *args, **kwargs: None)
+    base_config = CompactConfig(filters=(8, 8), kernels=(3, 3))
+    row = {
+        "technique": "structured pruning (keep 50%), PTQ int8",
+        "config": {"filters": [4, 4], "kernels": [3, 3], "separable": False},
+        "base_config": {"filters": [8, 8], "kernels": [3, 3], "separable": False},
+        "keep": 0.5,
+    }
+    data = Subset(x=np.zeros((2, LENGTH)), features=np.zeros((2, 6)), y=np.zeros(2))
+    base = pipeline._train_base(base_config, data, data, seed=0)
+    candidate, _ = pipeline._fine_tune_pruned(base, base_config, 0.5, data, data, seed=0)
+    rebuilt = pipeline._rebuild(row, 0, data, data)
+    for expected, actual in zip(candidate.get_weights(), rebuilt.get_weights(), strict=True):
+        np.testing.assert_array_equal(expected, actual)
 
 
 def test_distillation_loss_reduces_to_bce_when_alpha_is_one():
