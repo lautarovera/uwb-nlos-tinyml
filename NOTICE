@@ -7,7 +7,10 @@ This product works with the eWINE UWB LOS/NLOS Data Set
 (https://github.com/ewine-project/UWB-LOS-NLOS-Data-Set), SensorLab, Jožef
 Stefan Institute, licensed under CC BY 4.0. The dataset is not redistributed
 here; it is downloaded at a pinned commit and verified against
-data/manifest.json. Requested citation:
+data/manifest.json. The only exception is firmware/vectors/: 64 test frames
+per level, cut to the model window, scaled and quantized to int8 (changes made
+by this project), kept so the firmware test can run without the dataset.
+Requested citation:
 
 K. Bregar, A. Hrovat and M. Mohorčič, "NLOS channel detection with multilayer
 perceptron in low-rate personal area networks for indoor localization accuracy

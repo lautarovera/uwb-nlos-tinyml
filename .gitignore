@@ -27,9 +27,10 @@ firmware/build/
 .idea/
 .DS_Store
 
-# Training and evaluation outputs
-models/
-results/
+# Training and evaluation outputs (scratch; the chosen models and results live in reports/)
+/models/
+/results/
+!reports/models/*.tflite
 *.onnx
 *.pt
 *.npz

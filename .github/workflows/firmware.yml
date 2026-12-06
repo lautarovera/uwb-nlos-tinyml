@@ -1,0 +1,67 @@
+name: Firmware
+
+# Cross-builds the deployed models with LiteRT for Microcontrollers and CMSIS-NN for
+# cortex-m33+nodsp (NXP RW612), runs them on QEMU against the PC outputs and
+# publishes firmware-report.json per level.
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - "reports/models/**"
+      - "src/nlos/deployment/**"
+      - "src/nlos/evaluation/**"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Same commit as nlos.evaluation.target.TFLM_COMMIT (operator and kernel lists).
+  TFLM_COMMIT: c30ea54c20a5ca2c0ac5d43280c61ceef78e7fb0
+
+jobs:
+  cortex-m33:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # TFLM's make files generate C arrays for every bundled example (Pillow, NumPy).
+      - name: Install the Arm GNU toolchain, QEMU and the TFLM build's Python modules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-user \
+            python3-pil python3-numpy
+          arm-none-eabi-gcc --version | head -n 1
+          qemu-arm --version | head -n 1
+
+      - name: Fetch LiteRT for Microcontrollers at the pinned commit
+        run: |
+          git init -q tflm
+          git -C tflm fetch -q --depth 1 https://github.com/tensorflow/tflite-micro.git "$TFLM_COMMIT"
+          git -C tflm checkout -q FETCH_HEAD
+
+      - uses: actions/cache@v4
+        with:
+          path: tflm/tensorflow/lite/micro/tools/make/downloads
+          key: tflm-downloads-${{ env.TFLM_COMMIT }}
+
+      - name: Build and run every level on the emulated Cortex-M33
+        run: firmware/run_qemu.sh tflm firmware-out
+
+      - uses: astral-sh/setup-uv@v6
+        if: always()
+
+      - name: Evaluator report with the firmware results
+        if: always()
+        run: |
+          shopt -s nullglob
+          for report in firmware-out/*/firmware-report.json; do
+            level=$(basename "$(dirname "$report")")
+            uv run --locked python -m nlos.evaluation.evaluate "reports/models/$level.tflite" \
+              --fast --firmware-report "$report" | tee "firmware-out/$level/evaluation.txt"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firmware-report
+          path: firmware-out/

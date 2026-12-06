@@ -1,0 +1,25 @@
+{
+  "name": "reference",
+  "technique": "reference, float32",
+  "tflite": "models/reference.tflite",
+  "size_bytes": 957384,
+  "params": 237828,
+  "macs": 4406208,
+  "peak_bytes": 38912,
+  "peak_op": "CONCATENATION (op 8)",
+  "val_f1_tflite": 0.8564875491480997,
+  "val_bacc_tflite": 0.8609523809523809,
+  "val_f1_float": 0.8564875491480997,
+  "ptq_int8": {
+    "name": "reference_ptq",
+    "technique": "reference, PTQ int8",
+    "tflite": "models/reference_ptq.tflite",
+    "size_bytes": 257472,
+    "params": 237828,
+    "macs": 4406208,
+    "peak_bytes": 9728,
+    "peak_op": "CONCATENATION (op 8)",
+    "val_f1_tflite": 0.854703661139386,
+    "val_bacc_tflite": 0.8595238095238096
+  }
+}
