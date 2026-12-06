@@ -24,10 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install the Arm GNU toolchain and QEMU
+      # TFLM's make files generate C arrays for every bundled example (Pillow, NumPy).
+      - name: Install the Arm GNU toolchain, QEMU and the TFLM build's Python modules
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-user
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-user \
+            python3-pil python3-numpy
           arm-none-eabi-gcc --version | head -n 1
           qemu-arm --version | head -n 1
 
@@ -51,6 +53,7 @@ jobs:
       - name: Evaluator report with the firmware results
         if: always()
         run: |
+          shopt -s nullglob
           for report in firmware-out/*/firmware-report.json; do
             level=$(basename "$(dirname "$report")")
             uv run --locked python -m nlos.evaluation.evaluate "reports/models/$level.tflite" \

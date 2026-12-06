@@ -46,7 +46,7 @@ TF_LITE_MICRO_TESTS_BEGIN
 
 TF_LITE_MICRO_TEST(NlosModelMatchesThePcInterpreter) {
   const tflite::Model* model = tflite::GetModel(g_nlos_model_model_data);
-  TF_LITE_MICRO_EXPECT_EQ(model->version(), TFLITE_SCHEMA_VERSION);
+  TF_LITE_MICRO_EXPECT_EQ(static_cast<int>(model->version()), TFLITE_SCHEMA_VERSION);
 
   NlosOpResolver resolver;
   TF_LITE_MICRO_EXPECT_EQ(RegisterOps(resolver), kTfLiteOk);
