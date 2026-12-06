@@ -41,7 +41,7 @@ from nlos.modeling.macs import compact_cost
 from nlos.modeling.models import build_compact, build_reference
 from nlos.modeling.prune import prune_compact
 from nlos.modeling.quantize import converter_for, quantization_aware, to_int8_tflite
-from nlos.modeling.train import TrainConfig, fit, predict_logits
+from nlos.modeling.train import TrainConfig, fit, predict_logits, set_seed
 from nlos.preprocessing.dataset import Subset, load_subsets
 
 MODELS = Path("models")
@@ -114,6 +114,7 @@ def stage_reference(data: dict[str, Subset]) -> None:
         print(f"reusing the trained {path}")
         model = keras.models.load_model(path)
     else:
+        set_seed(0)
         model = build_reference(LENGTH)
         fit(model, train.x, train.y, val.x, val.y, TrainConfig(epochs=40))
         model.save(path)
@@ -137,6 +138,7 @@ def stage_search(data: dict[str, Subset]) -> None:
         cost = compact_cost(config, LENGTH)
         if cost.macs > bronze["macs_max"]:
             continue
+        set_seed(0)  # the initial weights too, not only the training loop
         model = build_compact(config, LENGTH)
         fit(model, train.x, train.y, val.x, val.y)
         model.save(MODELS / f"{config.name}.keras")
@@ -198,6 +200,7 @@ def stage_compress(data: dict[str, Subset]) -> None:
                 {"config": row["config"], "base": config.name},
             )
         )
+        set_seed(0)
         student = build_compact(config, LENGTH)
         fit_distilled(student, train.x, train.y, teacher_train, val.x, val.y, teacher_val)
         rows.append(
@@ -247,6 +250,7 @@ def stage_final(data: dict[str, Subset]) -> None:
         seeds = []
         for seed in FINAL_SEEDS:
             cfg = TrainConfig(seed=seed)
+            set_seed(seed)  # before building: the seed must cover the initial weights
             model = build_compact(config, LENGTH)
             if row["technique"].startswith("structured pruning"):
                 base_config = _config(row["base_config"])
