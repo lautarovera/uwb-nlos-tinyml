@@ -92,12 +92,16 @@ def plot(results: Path, out: Path) -> None:
         fontsize=9,
     )
 
+    # Levels that selected the same model share one label.
     by_name = {r["name"]: r for r in rows}
+    labels: dict[str, list[str]] = {}
     for level, chosen in final.items():
-        row = by_name.get(chosen["selected"])
+        labels.setdefault(chosen["selected"], []).append(level)
+    for name, levels in labels.items():
+        row = by_name.get(name)
         if row:
             ax.annotate(
-                level,
+                ", ".join(levels),
                 (row["score"], row["val_f1_tflite"]),
                 xytext=(8, 6),
                 textcoords="offset points",

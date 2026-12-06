@@ -91,8 +91,15 @@ def evaluate(
     return result
 
 
+_MAX_LISTED = 3
+
+
 def _yes_or_list(ok: bool, items: list[str], separator: str = ", ") -> str:
-    return "yes" if ok else "no: " + separator.join(items)
+    """'yes', or 'no:' with the first few items; the JSON output keeps all of them."""
+    if ok:
+        return "yes"
+    more = len(items) - _MAX_LISTED
+    return "no: " + separator.join(items[:_MAX_LISTED]) + (f" (+{more} more)" if more > 0 else "")
 
 
 def format_report(result: dict) -> str:
@@ -122,12 +129,15 @@ def format_report(result: dict) -> str:
     if "quality" in result:
         q = result["quality"]
         lines += [
-            f"F1 ({q['split']}):            {q['f1']:.4f}",
+            f"{'F1 (' + q['split'] + '):':<23}{q['f1']:.4f}",
             f"Balanced accuracy:     {q['balanced_accuracy']:.4f}",
             f"AUC:                   {q['auc']:.4f}",
             f"Confusion [LoS, NLoS]: {q['confusion']}",
         ]
-    lines.append(f"Levels met:            {', '.join(result['levels_met']) or 'none'}")
+    if "quality" in result:
+        lines.append(f"Levels met:            {', '.join(result['levels_met']) or 'none'}")
+    else:
+        lines.append("Levels met:            needs the F1 (run without --fast)")
     score = result["score"]
     lines.append(
         f"Score:                 {score:.4f}"
