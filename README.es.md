@@ -22,6 +22,9 @@ Corre LiteRT for Microcontrollers (TFLM) con kernels CMSIS-NN.
 - modelo ≤ 64 kB;
 - inferencia ≤ 10 ms.
 
+Los dos valores son presupuestos elegidos por el autor para la tesis. No los
+impone ningún requisito de producto ni ninguna hoja de datos.
+
 **Alcance:**
 - Entra: arquitectura, entrenamiento, comparación con baselines, compresión,
   selección del modelo, cuantización int8 y preparación del despliegue con
@@ -50,7 +53,8 @@ Corre LiteRT for Microcontrollers (TFLM) con kernels CMSIS-NN.
 5. **Búsqueda de arquitectura.**
    - 24 configuraciones de una familia de CNN compactas: ancho, profundidad,
      kernels, y convoluciones estándar o separables.
-   - Antes de entrenar se descartan las que superan 400k MACs; quedan 20.
+   - Antes de entrenar se descartan las que superan el límite de MACs de
+     Bronce (216.666, ver sección 3); quedan 16.
    - Cada una se entrena y se cuantiza con PTQ int8.
 6. **Compresión.** Sobre el mejor candidato de cada nivel se aplicaron:
    - **QAT** (entrenamiento con cuantización simulada);
@@ -75,17 +79,34 @@ equivalente del `evaluar.py` de la cátedra para archivos `.tflite`:
 
 ## 3. Niveles
 
-Los niveles son propios, en el formato del enunciado. Son una propuesta a
-acordar con la cátedra.
+Los niveles son propios, en el formato del enunciado. Para alcanzar un nivel,
+un modelo tiene que cumplir todas las columnas de esa fila. Además, su grafo
+tiene que correr en TFLM y ser int8 completo.
 
-Para alcanzar un nivel, un modelo tiene que cumplir todas las columnas de esa
-fila. Además, su grafo tiene que correr en TFLM y ser int8 completo.
+| Nivel | Archivo | Latencia | MACs (derivados) | Pico de activaciones | F1 (test) |
+|---|---:|---:|---:|---:|---:|
+| Bronce | ≤ 64 kB | ≤ 10 ms | ≤ 216.666 | ≤ 16 kB | ≥ 0,80 |
+| Plata | ≤ 32 kB | ≤ 5 ms | ≤ 108.333 | ≤ 8 kB | ≥ 0,80 |
+| Oro | ≤ 16 kB | ≤ 2,5 ms | ≤ 54.166 | ≤ 4 kB | ≥ 0,78 |
 
-| Nivel | Archivo | Pico de activaciones | MACs | F1 (test) |
-|---|---:|---:|---:|---:|
-| Bronce | ≤ 64 kB | ≤ 16 kB | ≤ 400k | ≥ 0,80 |
-| Plata | ≤ 32 kB | ≤ 8 kB | ≤ 200k | ≥ 0,80 |
-| Oro | ≤ 16 kB | ≤ 4 kB | ≤ 100k | ≥ 0,78 |
+De dónde sale cada columna (detalle en
+[docs/PROPOSAL.md](docs/PROPOSAL.md#levels-decision-and-rationale)):
+
+- **64 kB y 10 ms:** presupuestos autoelegidos; Plata y Oro los reducen a la
+  mitad cada vez.
+- **MACs:** no se eligen, se derivan de la latencia: latencia × 260 MHz / 12
+  ciclos por MAC. Un MAC es una multiplicación con acumulación, la operación
+  básica de una capa convolucional. 12 ciclos por MAC es el extremo pesimista
+  de una estimación de 7-12 para CMSIS-NN sin DSP, así que el nivel se sostiene
+  sin medir en la placa.
+- **Pico de activaciones:** presupuesto declarado, no un límite del RW612, que
+  tiene 960 KiB de RAM.
+- **F1 0,80:** el mínimo de la tesis; Oro admite 2 puntos menos, como la fila
+  Oro del enunciado.
+
+En la primera corrida los MACs eran 400k, 200k y 100k, mitades sin fundamento,
+y Bronce no cumplía los 10 ms. Se cambiaron antes de la segunda corrida por el
+presupuesto de latencia, no por los resultados de test.
 
 Score = ½·tamaño/tamaño_ref + ½·MACs/MACs_ref. La referencia float32 vale 1;
 menor es mejor.
@@ -100,16 +121,17 @@ menor es mejor.
 | Regresión logística | 6 features | - | - | - | 0,731 | 0,822 | - | - |
 | Referencia float32 | CNN + BiLSTM + atención | 935 kB | 4.406.208 | 38,0 kB | 0,847 | 0,924 | 1,000 | ninguno |
 | Referencia PTQ int8 | cuantización post-entrenamiento | 251 kB | 4.406.208 | 9,5 kB | 0,844 | 0,921 | 0,635 | ninguno |
-| **Bronce / Plata** | búsqueda + QAT | 12,5 kB | 164.768 | 2,4 kB | 0,827 ± 0,001 | 0,907 | 0,025 | Bronce, Plata |
-| **Oro** | búsqueda + poda 50 % + PTQ | 9,1 kB | 71.680 | 1,2 kB | 0,830 ± 0,006 | 0,910 | 0,013 | Bronce, Plata, Oro |
+| **Bronce** | búsqueda + QAT | 12,5 kB | 164.768 | 2,4 kB | 0,821 ± 0,009 | 0,902 | 0,025 | Bronce |
+| **Plata / Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,822 ± 0,001 | 0,907 | 0,010 | Bronce, Plata, Oro |
 
-El modelo Oro ocupa 103 veces menos que la referencia y hace 61 veces menos
-MACs. A cambio pierde 1,7 puntos de F1. Le gana a la regla de 8 dB por 15
-puntos.
+Plata y Oro eligen la misma receta, así que despliegan el mismo modelo. Ese
+modelo ocupa 112 veces menos que la referencia y hace 86 veces menos MACs. A
+cambio pierde 2,5 puntos de F1. Le gana a la regla de 8 dB por 14 puntos.
 
 ![F1 en validación contra el score de compresión](reports/pareto.png)
 
-El gráfico muestra los 30 modelos entrenados y su frente de Pareto (F1 en
+El gráfico muestra los 26 modelos entrenados y su frente de Pareto (los
+modelos que ningún otro supera a la vez en F1 y en costo) (F1 en
 validación contra score). El detalle por paso de compresión está en el
 [README en inglés](README.md#compression-steps-validation-set-one-seed) y en
 [reports/results/](reports/results/).
@@ -118,36 +140,43 @@ validación contra score). El detalle por paso de compresión está en el
 
 | Nivel | Arena medida | Coincidencia con la PC |
 |---|---:|---|
-| Bronce | 4.516 B | 64/64 decisiones, diferencia máxima 0 pasos int8 |
-| Plata | 4.516 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
-| Oro | 3.188 B | 64/64 decisiones, diferencia máxima 0 pasos int8 |
+| Bronce | 4.516 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
+| Plata | 3.124 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
+| Oro | 3.124 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
 
 Los tres grafos usan solo `CONV_2D` y `FULLY_CONNECTED`, que corren en
 CMSIS-NN, y `RESHAPE`. La latencia estimada en el RW612 (no medida) es:
-- Oro: 1,9-3,3 ms;
-- Bronce/Plata: 4,4-7,6 ms.
+- Plata/Oro: 1,4-2,4 ms;
+- Bronce: 4,4-7,6 ms.
 
 ## 5. Qué funcionó y qué no
 
-- **La búsqueda de arquitectura hizo la mayor parte.** Una CNN de 4 capas
-  conserva el 98 % del F1 de la referencia con 1/16 de sus MACs.
+- **La búsqueda de arquitectura hizo la mayor parte.** Una CNN de 3 capas
+  conserva el 98 % del F1 de validación de la referencia con 1/27 de sus MACs.
 - **La poda estructurada dio el mejor compromiso.** Reducir a la mitad los
-  filtros del modelo más ancho y reentrenarlo dio el modelo Oro, que además
-  tiene el mejor F1 en test de los tres niveles.
-- **QAT mejoró en validación, pero no en test.** Sumó 0,4 puntos en validación,
-  y por eso se eligió para Bronce y Plata. En test, con tres semillas, quedó
-  0,3 puntos debajo de Oro. El ruido de selección con una sola semilla es del
-  mismo orden que las diferencias entre los modelos compactos.
+  filtros del modelo estándar más ancho y reentrenarlo dio el modelo de Plata
+  y Oro. Tiene la misma arquitectura que un modelo de la búsqueda, pero partir
+  de los pesos podados dio 0,9 puntos más en validación que entrenarlo desde
+  cero. En test iguala a Bronce con menos de un tercio de sus MACs.
+- **QAT mejoró en validación, pero no en test.** Sumó 0,4 puntos en validación
+  al modelo compacto más grande, y por eso se eligió para Bronce. En test, con
+  tres semillas, quedó al nivel de Plata/Oro con el triple de MACs. El ruido de
+  selección con una sola semilla es del mismo orden que las diferencias entre
+  los modelos compactos.
 - **La destilación no ayudó.** Todos los modelos destilados (el *student* de la
-  destilación) quedaron a menos de 0,4 puntos del mismo modelo entrenado sin
-  destilar.
+  destilación) quedaron entre 0,2 y 0,4 puntos por debajo del mismo modelo
+  entrenado sin destilar.
 - **PTQ es casi gratis acá.** Float e int8 difieren menos de 0,5 puntos en todos
   los modelos, incluida la referencia.
-- **El evaluador encontró dos errores:**
+- **El pipeline encontró tres errores:**
   - El LSTM de LiteRT guarda estado entre inferencias. Sin reiniciarlo, la
     referencia predecía NLoS para todo.
   - La BiLSTM no se convertía con batch dinámico. La conversión pasó a usar
     batch fijo de 1, como en el microcontrolador.
+  - La semilla se fijaba al empezar el entrenamiento, después de que el modelo
+    ya había sorteado sus pesos iniciales. Plata y Oro, con la misma receta y
+    las mismas semillas, daban F1 distinto. Ahora la semilla se fija antes de
+    construir cada modelo.
 
 ## 6. Límites
 

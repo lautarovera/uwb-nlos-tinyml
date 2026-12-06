@@ -17,16 +17,19 @@ the network into an **int8 model** small and fast enough to run with
 [CMSIS-NN](https://github.com/ARM-software/CMSIS-NN) on an **Arm Cortex-M33**
 host, the NXP RW612, next to an NXP Trimension SR250 UWB radio.
 
-> **Status:** first complete run. The best model (Gold) is a 9.1 kB int8 file
-> with 72k MACs and test F1 0.830, against 0.847 for a float reference 103
-> times larger. It runs on an emulated Cortex-M33 with the same decisions as
-> the PC. It has not been measured on a board yet.
+> **Status:** second complete run, with levels derived from the latency
+> budget. The Gold model is an 8.3 kB int8 file with 51k MACs and test F1
+> 0.822, against 0.847 for a float reference 112 times larger. It runs on an
+> emulated Cortex-M33 with the same decisions as the PC. It has not been
+> measured on a board yet.
 
 ## Why it is hard
 
 - **Memory and compute:** the target is a Cortex-M33 at 260 MHz **without the
   DSP extension**, so CMSIS-NN runs its plain C kernels. The model file must
-  stay under **64 kB**, and inference under **10 ms**.
+  stay under **64 kB**, and inference under **10 ms**. Both are budgets the
+  author chose for the thesis; no product requirement or datasheet imposes
+  them.
 - **The accuracy ceiling:** on the public eWINE dataset, with the
   vendor-independent input used here, models plateau around F1 0.83-0.85.
   Much larger models do not do much better.
@@ -67,17 +70,23 @@ from hand calculation. For each `.tflite` it reports:
 ## Levels
 
 The levels follow the format of the course assignment and are defined in
-`src/nlos/evaluation/levels.json`. The values are proposals, to agree with the
-course staff.
+`src/nlos/evaluation/levels.json`. A model reaches a level when it meets every
+column of that row, and its graph also runs on TFLM and is fully int8.
 
-A model reaches a level when it meets every column of that row, and its graph
-also runs on TFLM and is fully int8.
+| Level | Model file | Latency | MACs (derived) | Activation peak | F1 (test) |
+|---|---:|---:|---:|---:|---:|
+| Bronze | ≤ 64 kB | ≤ 10 ms | ≤ 216,666 | ≤ 16 kB | ≥ 0.80 |
+| Silver | ≤ 32 kB | ≤ 5 ms | ≤ 108,333 | ≤ 8 kB | ≥ 0.80 |
+| Gold | ≤ 16 kB | ≤ 2.5 ms | ≤ 54,166 | ≤ 4 kB | ≥ 0.78 |
 
-| Level | Model file | Activation peak | MACs | F1 (test) |
-|---|---:|---:|---:|---:|
-| Bronze | ≤ 64 kB | ≤ 16 kB | ≤ 400k | ≥ 0.80 |
-| Silver | ≤ 32 kB | ≤ 8 kB | ≤ 200k | ≥ 0.80 |
-| Gold | ≤ 16 kB | ≤ 4 kB | ≤ 100k | ≥ 0.78 |
+Where the values come from (details in
+[docs/PROPOSAL.md](docs/PROPOSAL.md#levels-decision-and-rationale)):
+
+- **64 kB and 10 ms** are self-chosen budgets; Silver and Gold halve them.
+- **MACs** are derived, not chosen: latency × 260 MHz / 12 cycles per MAC, the
+  pessimistic end of a 7-12 cycles per MAC estimate for CMSIS-NN without DSP.
+- **Activation peak** is a declared budget, not an RW612 limit (960 KiB RAM).
+- **F1 0.80** is the thesis minimum; Gold allows 2 points less.
 
 Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 (957,384 bytes, 4,406,208 MACs) scores 1; lower is better.
@@ -92,9 +101,10 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 | Logistic regression | 6 channel features | - | 7 | - | - | 0.731 | 0.743 | 0.822 | - | - |
 | Reference, float32 | CNN + BiLSTM + attention | 935 kB | 237,828 | 4,406,208 | 38.0 kB | 0.847 | 0.852 | 0.924 | 1.000 | none |
 | Reference, PTQ int8 | post-training quantization | 251 kB | 237,828 | 4,406,208 | 9.5 kB | 0.844 | 0.849 | 0.921 | 0.635 | none |
-| **Bronze / Silver** | search + QAT | 12.5 kB | 6,433 | 164,768 | 2.4 kB | 0.827 ± 0.001 | 0.834 | 0.907 | 0.025 | Bronze, Silver |
-| **Gold** | search + structured pruning (50 %) + PTQ | 9.1 kB | 3,233 | 71,680 | 1.2 kB | 0.830 ± 0.006 | 0.838 | 0.910 | 0.013 | Bronze, Silver, Gold |
+| **Bronze** | search + QAT | 12.5 kB | 6,433 | 164,768 | 2.4 kB | 0.821 ± 0.009 | 0.831 | 0.902 | 0.025 | Bronze |
+| **Silver / Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.822 ± 0.001 | 0.833 | 0.907 | 0.010 | Bronze, Silver, Gold |
 
+- Silver and Gold select the same recipe, so they deploy the same model.
 - The reference rows use one seed.
 - The baselines work on the same windows: B1 uses the first-path ratio, and
   logistic regression uses six features computed from the window.
@@ -106,11 +116,11 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 |---|---|---:|---:|---:|
 | Reference, float32 | CNN + BiLSTM + attention | 935 kB | 4,406,208 | 0.856 |
 | Reference, PTQ int8 | same | 251 kB | 4,406,208 | 0.855 |
-| Architecture search (20 configurations under 400k MACs), PTQ | `std_f16-32-32-32_k9-7-5-3` | 19.5 kB | 275,456 | 0.839 |
+| Architecture search (16 configurations under 216,666 MACs), PTQ | `std_f16-32-32_k7-5-3` | 12.0 kB | 164,768 | 0.839 |
 | QAT of the best search model per level | `std_f16-32-32_k7-5-3` | 12.6 kB | 164,768 | 0.843 |
-| Distillation from the reference, PTQ | `std_f16-32-32-32_k9-7-5-3` | 19.4 kB | 275,456 | 0.838 |
-| Structured L1 pruning, keep 50 % of the filters | from `std_f16-32-32-32_k9-7-5-3` | 9.1 kB | 71,680 | 0.835 |
-| Structured L1 pruning, keep 25 % | same | 5.9 kB | 19,328 | 0.825 |
+| Distillation from the reference, PTQ | `std_f16-32-32_k7-5-3` | 11.9 kB | 164,768 | 0.835 |
+| Structured L1 pruning, keep 50 % of the filters | from `std_f16-32-32-32_k7-5-3-3` | 8.3 kB | 51,008 | 0.836 |
+| Structured L1 pruning, keep 25 % | same | 5.7 kB | 13,856 | 0.824 |
 
 ![F1 on validation against the compression score](reports/pareto.png)
 
@@ -122,41 +132,47 @@ level:
 
 | Level | Arena (measured) | Parity with the PC | Test binary flash / RAM |
 |---|---:|---|---:|
-| Bronze | 4,516 B | 64/64 decisions, max diff 0 int8 steps | 131,657 B / 68,552 B |
-| Silver | 4,516 B | 64/64 decisions, max diff 1 int8 step | 131,729 B / 68,552 B |
-| Gold | 3,188 B | 64/64 decisions, max diff 0 int8 steps | 128,185 B / 68,552 B |
+| Bronze | 4,516 B | 64/64 decisions, max diff 1 int8 step | 131,657 B / 68,552 B |
+| Silver | 3,124 B | 64/64 decisions, max diff 1 int8 step | 127,401 B / 68,552 B |
+| Gold | 3,124 B | 64/64 decisions, max diff 1 int8 step | 127,401 B / 68,552 B |
 
 - **Kernels:** all three graphs use only `CONV_2D` and `FULLY_CONNECTED` on
   CMSIS-NN, and `RESHAPE` on the reference kernel.
 - **Binary sizes:** they include the test framework, the semihosting C library
   and a 64 kB static arena. They are upper bounds, not the footprint of the
   final application.
-- **Latency:** the RW612 estimate is 1.9-3.3 ms for Gold and 4.4-7.6 ms for
-  Bronze/Silver. This is a hand estimate from the MACs; QEMU does not measure
+- **Latency:** the RW612 estimate is 1.4-2.4 ms for Silver/Gold and
+  4.4-7.6 ms for Bronze. This is a hand estimate from the MACs; QEMU does not measure
   time.
 
 ### What worked and what did not
 
-- **Architecture search did most of the work.** A plain 4-layer CNN keeps
-  98 % of the reference F1 with 1/16 of its MACs.
-- **Structured pruning gave the best trade-off.** The Gold model comes from
-  halving the filters of the widest searched model and fine-tuning it. It also
-  has the best test F1 of the three levels.
+- **Architecture search did most of the work.** A plain 3-layer CNN keeps
+  98 % of the reference validation F1 with 1/27 of its MACs.
+- **Structured pruning gave the best trade-off.** The Silver/Gold model comes
+  from halving the filters of the widest standard searched model and
+  fine-tuning it. The result has the same architecture as a searched model,
+  but starting from the pruned weights gave 0.9 points more on validation than
+  training it from scratch. On test it matches Bronze with less than a third
+  of its MACs.
 - **QAT helped on validation, not on test.** It added 0.4 F1 points on
-  validation, so the Bronze/Silver model was chosen for its validation F1 with
-  one seed. On test, with three seeds, it ends 0.3 points below Gold. The
-  selection noise is about as large as the differences between the compact
-  models.
-- **Distillation did not help here.** Every distilled model landed within
-  0.4 points of the same model trained without distillation.
+  validation to the largest compact model, so Bronze chose it with one seed.
+  On test, with three seeds, it ends at the level of Silver/Gold with three
+  times the MACs. The selection noise is about as large as the differences
+  between the compact models.
+- **Distillation did not help here.** Every distilled model landed 0.2-0.4
+  points below the same model trained without distillation.
 - **PTQ is almost free for these models.** Float and int8 F1 differ by less
   than 0.5 points on every searched model, the reference included.
-- **The evaluator caught two bugs:**
+- **The pipeline caught three bugs:**
   - The LiteRT LSTM keeps its state between calls. Without a reset before each
     window, the reference looked broken and predicted NLoS for every frame. The
     evaluator now resets the state before every window.
   - The reference's BiLSTM does not convert with a dynamic batch. Conversion
     now uses a fixed batch of one, as on the microcontroller.
+  - The seed was set when training started, after the model had drawn its
+    initial weights. Silver and Gold, with the same recipe and seeds, gave
+    different test F1. The seed is now set before each model is built.
 
 ## Installing dependencies
 
