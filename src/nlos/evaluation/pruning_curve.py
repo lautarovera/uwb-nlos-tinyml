@@ -33,6 +33,14 @@ def curve_points(sweep: list[dict]) -> list[tuple[int, float, float]]:
     return sorted(points)
 
 
+def _minimums(levels: list[dict]) -> dict[float, str]:
+    """The levels that share each F1 minimum, as one label."""
+    names: dict[float, list[str]] = {}
+    for level in levels:
+        names.setdefault(level["f1_min"], []).append(level["name"])
+    return {f1_min: ", ".join(group) for f1_min, group in names.items()}
+
+
 def plot(sweep_path: Path, out: Path) -> None:
     sweep = json.loads(sweep_path.read_text())
     points = curve_points(sweep)
@@ -53,41 +61,50 @@ def plot(sweep_path: Path, out: Path) -> None:
         elinewidth=1.2,
         zorder=3,
     )
-    for entry in sweep:
+    for entry in sweep:  # above the error bar, so the bar never crosses the label
         ax.annotate(
             f"{entry['keep']:.0%}",
-            (entry["macs"], float(np.mean(entry["val_f1"]))),
-            xytext=(0, 11),
+            (entry["macs"], float(np.mean(entry["val_f1"]) + np.std(entry["val_f1"]))),
+            xytext=(0, 5),
             textcoords="offset points",
             ha="center",
             color=TEXT,
             fontsize=8,
         )
 
-    top = ax.get_ylim()[1]
-    for level in level_limits(load_levels()):
+    levels = level_limits(load_levels())
+    for level in levels:  # labels sit low, where no point is, clear of the point labels
         ax.axvline(level["macs_max"], color=MUTED, linestyle="--", linewidth=1, zorder=1)
         ax.annotate(
             f"{level['name']} limit\n{level['macs_max']:,} MACs",
-            (level["macs_max"], top),
-            xytext=(-4, -4),
+            (level["macs_max"], 0.18),
+            xycoords=("data", "axes fraction"),
+            xytext=(-4, 0),
             textcoords="offset points",
             ha="right",
-            va="top",
+            va="center",
             color=MUTED,
             fontsize=8,
         )
-        ax.axhline(level["f1_min"], color=MUTED, linestyle=":", linewidth=1, zorder=1)
-    ax.annotate(
-        "F1 minimum: 0.80 (Bronze, Silver), 0.78 (Gold)",
-        (macs.min(), 0.80),
-        xytext=(0, 4),
-        textcoords="offset points",
-        color=MUTED,
-        fontsize=8,
-    )
+    for f1_min, names in sorted(_minimums(levels).items()):
+        ax.axhline(f1_min, color=MUTED, linestyle=":", linewidth=1, zorder=1)
+        ax.annotate(
+            f"F1 minimum {f1_min:.2f} ({names})",
+            (1, f1_min),
+            xycoords=("axes fraction", "data"),
+            xytext=(-4, 3),
+            textcoords="offset points",
+            ha="right",
+            color=MUTED,
+            fontsize=8,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1},
+            zorder=4,
+        )
 
     ax.set_xscale("log")
+    ticks = [5_000, 10_000, 20_000, 50_000, 100_000, 200_000]
+    ax.set_xticks(ticks, [f"{t // 1000}k" for t in ticks])
+    ax.minorticks_off()
     ax.set_xlabel("MACs (log scale); labels show the share of filters kept", color=TEXT)
     ax.set_ylabel("F1 on validation (.tflite), mean ± std over 3 seeds", color=TEXT)
     ax.set_title("Structured pruning: where F1 starts to drop", color=TEXT)
