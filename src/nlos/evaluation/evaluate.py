@@ -31,6 +31,20 @@ def load_levels() -> dict:
     return json.loads(resources.files("nlos.evaluation").joinpath("levels.json").read_text())
 
 
+def level_limits(config: dict) -> list[dict]:
+    """The levels with ``macs_max`` derived from each latency budget.
+
+    MACs = latency × clock / cycles per MAC, at the pessimistic end of the estimate, so
+    a level holds without measuring the board.
+    """
+    rw612 = config["rw612"]
+    cycles_per_mac = max(rw612["estimated_cycles_per_mac"])
+    return [
+        {**level, "macs_max": int(level["latency_max_s"] * rw612["clock_hz"] / cycles_per_mac)}
+        for level in config["levels"]
+    ]
+
+
 def levels_met(result: dict, levels: list[dict]) -> list[str]:
     f1 = result.get("quality", {}).get("f1")
     met = []
@@ -86,7 +100,7 @@ def evaluate(
 
         subset = load_subsets(data_dir)[split]
         result["quality"] = {"split": split, **asdict(tflite_quality(model, subset.x, subset.y))}
-    result["levels_met"] = levels_met(result, config["levels"])
+    result["levels_met"] = levels_met(result, level_limits(config))
     result["score"] = compression_score(result["static"], config["reference"])
     return result
 

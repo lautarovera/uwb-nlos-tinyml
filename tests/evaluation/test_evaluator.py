@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from nlos.evaluation.evaluate import compression_score, levels_met, load_levels
+from nlos.evaluation.evaluate import compression_score, level_limits, levels_met, load_levels
 from nlos.evaluation.quality import score_metrics
 
-LEVELS = load_levels()["levels"]
+LEVELS = level_limits(load_levels())
 
 
 def result(size, peak, macs, f1, tflm=True, int8=True):
@@ -15,15 +15,20 @@ def result(size, peak, macs, f1, tflm=True, int8=True):
     }
 
 
+def test_macs_limits_follow_from_the_latency_budgets():
+    # 10, 5 and 2.5 ms at 260 MHz and 12 cycles per MAC.
+    assert [level["macs_max"] for level in LEVELS] == [216_666, 108_333, 54_166]
+
+
 def test_levels_require_every_column_of_the_row():
-    assert levels_met(result(15_000, 2_000, 60_000, 0.81), LEVELS) == ["Bronze", "Silver", "Gold"]
-    assert levels_met(result(15_000, 2_000, 150_000, 0.81), LEVELS) == ["Bronze", "Silver"]
-    assert levels_met(result(15_000, 2_000, 60_000, 0.79), LEVELS) == ["Gold"]
+    assert levels_met(result(15_000, 2_000, 50_000, 0.81), LEVELS) == ["Bronze", "Silver", "Gold"]
+    assert levels_met(result(15_000, 2_000, 100_000, 0.81), LEVELS) == ["Bronze", "Silver"]
+    assert levels_met(result(15_000, 2_000, 50_000, 0.79), LEVELS) == ["Gold"]
 
 
 def test_levels_require_a_deployable_int8_graph():
-    assert levels_met(result(15_000, 2_000, 60_000, 0.85, tflm=False), LEVELS) == []
-    assert levels_met(result(15_000, 2_000, 60_000, 0.85, int8=False), LEVELS) == []
+    assert levels_met(result(15_000, 2_000, 50_000, 0.85, tflm=False), LEVELS) == []
+    assert levels_met(result(15_000, 2_000, 50_000, 0.85, int8=False), LEVELS) == []
 
 
 def test_reference_scores_one():

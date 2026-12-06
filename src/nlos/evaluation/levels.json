@@ -1,5 +1,5 @@
 {
-  "note": "Self-defined levels in the format of the course assignment; proposed values, to agree with the course staff.",
+  "note": "Levels in the format of the course assignment: three rows, a level needs every column. 64 kB model flash and 10 ms latency are self-chosen budgets (nobody imposed them); Silver and Gold halve them. macs_max is derived in level_limits() as latency_max_s * clock_hz / 12 cycles per MAC, the pessimistic end of the hand estimate. peak_max is a declared budget, not an RW612 constraint (960 KiB of RAM). f1_min 0.80 is the ADR-007 minimum; Gold is 2 points lower, as the course's Oro row. See docs/PROPOSAL.md.",
   "reference": {
     "name": "reference",
     "size_bytes": 957384,
@@ -9,12 +9,11 @@
     "model_flash_limit_bytes": 65536,
     "application_ram_bytes": 983040,
     "clock_hz": 260000000,
-    "latency_budget_s": 0.010,
     "estimated_cycles_per_mac": [7, 12]
   },
   "levels": [
-    {"name": "Bronze", "size_max": 65536, "peak_max": 16384, "macs_max": 400000, "f1_min": 0.80},
-    {"name": "Silver", "size_max": 32768, "peak_max": 8192, "macs_max": 200000, "f1_min": 0.80},
-    {"name": "Gold", "size_max": 16384, "peak_max": 4096, "macs_max": 100000, "f1_min": 0.78}
+    {"name": "Bronze", "size_max": 65536, "peak_max": 16384, "latency_max_s": 0.010, "f1_min": 0.80},
+    {"name": "Silver", "size_max": 32768, "peak_max": 8192, "latency_max_s": 0.005, "f1_min": 0.80},
+    {"name": "Gold", "size_max": 16384, "peak_max": 4096, "latency_max_s": 0.0025, "f1_min": 0.78}
   ]
 }

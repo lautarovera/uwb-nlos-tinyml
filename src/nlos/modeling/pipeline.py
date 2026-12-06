@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nlos.evaluation.evaluate import evaluate, load_levels
+from nlos.evaluation.evaluate import evaluate, level_limits, load_levels
 from nlos.evaluation.quality import score_metrics, tflite_quality
 from nlos.evaluation.static import static_metrics
 from nlos.modeling import baselines
@@ -131,7 +131,7 @@ def stage_reference(data: dict[str, Subset]) -> None:
 
 def stage_search(data: dict[str, Subset]) -> None:
     train, val = data["train"], data["validation"]
-    bronze = load_levels()["levels"][0]
+    bronze = level_limits(load_levels())[0]
     rows = []
     for config in SEARCH_SPACE:
         cost = compact_cost(config, LENGTH)
@@ -170,7 +170,7 @@ def _fits(row: dict, level: dict) -> bool:
 
 def _best_per_level(rows: list[dict]) -> dict[str, dict]:
     best = {}
-    for level in load_levels()["levels"]:
+    for level in level_limits(load_levels()):
         candidates = [r for r in rows if _fits(r, level)]
         if candidates:
             best[level["name"]] = max(candidates, key=lambda r: r["val_f1_tflite"])
