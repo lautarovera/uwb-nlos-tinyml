@@ -11,7 +11,7 @@ from nlos.modeling.distill import DistillationLoss  # noqa: E402
 from nlos.modeling.keras import tf  # noqa: E402
 from nlos.modeling.macs import compact_cost  # noqa: E402
 from nlos.modeling.models import build_compact  # noqa: E402
-from nlos.modeling.prune import prune_compact  # noqa: E402
+from nlos.modeling.prune import MIN_FILTERS, prune_compact  # noqa: E402
 from nlos.modeling.train import as_model_input  # noqa: E402
 
 LENGTH = 152
@@ -31,6 +31,13 @@ def test_pruning_keeps_the_strongest_filters_and_the_output_shape():
     assert pruned.count_params() == compact_cost(pruned_config, LENGTH).params
     x = as_model_input(np.random.default_rng(0).normal(size=(4, LENGTH)))
     assert pruned(x).shape == (4, 1)
+
+
+def test_pruning_never_goes_below_the_minimum_number_of_filters():
+    config = CompactConfig()
+    model = build_compact(config, LENGTH)
+    _, pruned_config = prune_compact(model, config, 0.1, LENGTH)
+    assert pruned_config.filters == (MIN_FILTERS,) * 4
 
 
 def test_pruning_at_full_width_reproduces_the_model():
