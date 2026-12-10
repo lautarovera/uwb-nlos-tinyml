@@ -319,38 +319,49 @@ def stage_compress(data: dict[str, Subset]) -> None:
         print(f"{r['name']:45s} {r['technique']:40s} val F1 tflite {r['val_f1_tflite']:.4f}")
 
 
+def _rebuild(row: dict, seed: int, train: Subset, val: Subset) -> keras.Model:
+    """Train the recipe of a selected candidate ``row`` again with ``seed``.
+
+    Each recipe repeats the exact sequence of calls that produced the candidate, so seed 0
+    gives back the model selected on validation. Nothing may build or draw random numbers
+    between ``set_seed`` and the build it covers.
+    """
+    technique = row["technique"]
+    if technique.startswith("structured pruning"):
+        base_config = _config(row["base_config"])
+        base = _train_base(base_config, train, val, seed)
+        pruned, _ = _fine_tune_pruned(base, base_config, row["keep"], train, val, seed)
+        return pruned
+    config = _config(row["config"])
+    if technique.startswith("distillation"):
+        teacher = keras.models.load_model(MODELS / "reference.keras")
+        set_seed(seed)
+        model = build_compact(config, LENGTH)
+        fit_distilled(
+            model,
+            train.x,
+            train.y,
+            predict_logits(teacher, train.x),
+            val.x,
+            val.y,
+            predict_logits(teacher, val.x),
+            TrainConfig(seed=seed),
+        )
+        return model
+    model = _train_base(config, train, val, seed)
+    if technique.startswith("QAT"):
+        model = quantization_aware(model, train.x, train.y, val.x, val.y)
+    return model
+
+
 def stage_final(data: dict[str, Subset]) -> None:
     train, val = data["train"], data["validation"]
     rows = _load_json(RESULTS / "search.json") + _load_json(RESULTS / "compress.json")
-    teacher = keras.models.load_model(MODELS / "reference.keras")
     final = {}
     for level, row in _best_per_level(rows).items():
-        config = _config(row["config"])
         seeds = []
         for seed in FINAL_SEEDS:
-            cfg = TrainConfig(seed=seed)
-            set_seed(seed)  # before building: the seed must cover the initial weights
-            model = build_compact(config, LENGTH)
-            if row["technique"].startswith("structured pruning"):
-                base_config = _config(row["base_config"])
-                base = build_compact(base_config, LENGTH)
-                fit(base, train.x, train.y, val.x, val.y, cfg)
-                model, _ = _fine_tune_pruned(base, base_config, row["keep"], train, val, seed)
-            elif row["technique"].startswith("distillation"):
-                fit_distilled(
-                    model,
-                    train.x,
-                    train.y,
-                    predict_logits(teacher, train.x),
-                    val.x,
-                    val.y,
-                    predict_logits(teacher, val.x),
-                    cfg,
-                )
-            else:
-                fit(model, train.x, train.y, val.x, val.y, cfg)
-                if row["technique"].startswith("QAT"):
-                    model = quantization_aware(model, train.x, train.y, val.x, val.y)
+            model = _rebuild(row, seed, train, val)
             path = CHOSEN / f"{level.lower()}_seed{seed}.tflite"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(to_int8_tflite(model, train.x))

@@ -124,16 +124,16 @@ menor es mejor.
 | Referencia float32 | CNN + BiLSTM + atención | 935 kB | 4.406.208 | 38,0 kB | 0,847 | 0,924 | 1,000 | ninguno |
 | Referencia PTQ int8 | cuantización post-entrenamiento | 251 kB | 4.406.208 | 9,5 kB | 0,844 | 0,921 | 0,635 | ninguno |
 | **Bronce** | búsqueda + QAT | 12,5 kB | 164.768 | 2,4 kB | 0,821 ± 0,009 | 0,902 | 0,025 | Bronce |
-| **Plata** | búsqueda + poda 60 % + PTQ | 9,6 kB | 73.017 | 1,4 kB | 0,827 ± 0,002 | 0,908 | 0,013 | Bronce, Plata |
-| **Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,822 ± 0,001 | 0,907 | 0,010 | Bronce, Plata, Oro |
+| **Plata** | búsqueda + poda 60 % + PTQ | 9,6 kB | 73.017 | 1,4 kB | 0,828 ± 0,004 | 0,908 | 0,013 | Bronce, Plata |
+| **Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,825 ± 0,006 | 0,905 | 0,010 | Bronce, Plata, Oro |
 
 Plata y Oro son modelos distintos. Plata es el modelo podado más cercano a su
-propio límite de MACs (73.017 de 108.333). Su ventaja de 0,5 puntos de F1 en
-test sobre Oro equivale a unas dos desviaciones estándar de tres semillas:
-sugiere una mejora, pero no la demuestra.
+propio límite de MACs (73.017 de 108.333). En test queda 0,2 puntos por
+encima de Oro, muy dentro de la dispersión de tres semillas: los 22 k MACs
+extra no compran una mejora medible.
 
 El modelo de Oro ocupa 112 veces menos que la referencia y hace 86 veces menos
-MACs. A cambio pierde 2,5 puntos de F1. Le gana a la regla de 8 dB por 14
+MACs. A cambio pierde 2,2 puntos de F1. Le gana a la regla de 8 dB por 14
 puntos.
 
 ![F1 en validación contra el score de compresión](reports/pareto.png)
@@ -175,7 +175,7 @@ debajo del mínimo de 0,80. Los resultados salen de
 |---|---:|---|
 | Bronce | 4.516 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
 | Plata | 3.588 B | 64/64 decisiones, diferencia máxima 0 pasos int8 |
-| Oro | 3.124 B | 64/64 decisiones, diferencia máxima 1 paso int8 |
+| Oro | 3.124 B | 64/64 decisiones, diferencia máxima 0 pasos int8 |
 
 Los tres grafos usan solo `CONV_2D` y `FULLY_CONNECTED`, que corren en
 CMSIS-NN, y `RESHAPE`. La latencia estimada en el RW612 (no medida) es:
