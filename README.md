@@ -102,7 +102,7 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 | Reference, float32 | CNN + BiLSTM + attention | 935 kB | 237,828 | 4,406,208 | 38.0 kB | 0.847 | 0.852 | 0.924 | 1.000 | none |
 | Reference, PTQ int8 | post-training quantization | 251 kB | 237,828 | 4,406,208 | 9.5 kB | 0.844 | 0.849 | 0.921 | 0.635 | none |
 | **Bronze** | search + QAT | 12.5 kB | 6,433 | 164,768 | 2.4 kB | 0.821 ± 0.009 | 0.831 | 0.902 | 0.025 | Bronze |
-| **Silver** | search + structured pruning (60 %) + PTQ | 9.6 kB | 3,444 | 73,017 | 1.4 kB | 0.828 ± 0.004 | 0.837 | 0.908 | 0.013 | Bronze, Silver |
+| **Silver** | search + structured pruning (60 %) + PTQ | 9.6 kB | 3,444 | 73,017 | 1.4 kB | 0.827 ± 0.004 | 0.837 | 0.908 | 0.013 | Bronze, Silver |
 | **Gold** | search + structured pruning (50 %) + PTQ | 8.3 kB | 2,449 | 51,008 | 1.2 kB | 0.825 ± 0.006 | 0.833 | 0.905 | 0.010 | Bronze, Silver, Gold |
 
 - Silver and Gold are different models. Silver is the pruned model closest to
