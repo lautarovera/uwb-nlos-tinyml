@@ -61,10 +61,18 @@ impone ningún requisito de producto ni ninguna hoja de datos.
    - **destilación** desde la referencia (temperatura 4, α 0,5): la referencia
      hace de *teacher* y el modelo compacto, el *student*, aprende a imitar
      sus salidas además de las etiquetas;
-   - **poda estructurada L1** del modelo más ancho: se quitan los filtros de
-     menor norma L1 en cada capa, y el resto se reentrena (*fine-tuning*).
-     Se barrieron ocho tasas de conservación de filtros (del 70 % al 10 %),
-     con 3 semillas cada una, para ver hasta dónde se puede comprimir.
+   - **poda estructurada L1** del modelo más ancho, con el criterio de Li et al.,
+     [Pruning Filters for Efficient ConvNets](https://arxiv.org/abs/1608.08710)
+     (ICLR 2017). En cada capa se quitan los filtros de menor norma L1, que es
+     la suma de los valores absolutos de sus pesos. Con cada filtro se van su
+     mapa de salida y los pesos de la capa siguiente que lo leían. El resto se
+     reentrena una vez (*fine-tuning*). Hay dos diferencias con el paper:
+     todas las capas conservan la misma fracción de filtros, y ninguna baja
+     de 4 filtros, un piso elegido en este trabajo. El paper, en cambio, elige
+     una fracción por capa con un análisis de sensibilidad: poda cada capa por
+     separado y mide cuánto empeora el modelo. Se barrieron ocho tasas de
+     conservación de filtros (del 70 % al 10 %), con 3 semillas cada una,
+     para ver hasta dónde se puede comprimir.
 7. **Selección final.** Se elige el mejor modelo de cada nivel en validación,
    se reentrena con 3 semillas y se evalúa en test.
 8. **Despliegue.** El CI de GitHub Actions compila cada modelo con TFLM y

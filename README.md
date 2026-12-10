@@ -131,9 +131,19 @@ Score = ½·size/size_ref + ½·MACs/MACs_ref. The float32 reference
 
 ### How far can it be compressed (validation set, 3 seeds)
 
-Pruning removes the filters with the smallest L1 norm in every layer, keeps the
-rest of the weights, and fine-tunes. The sweep prunes the same base model at
-eight keep ratios, with three seeds each (the 100 % row is the unpruned base):
+Pruning uses the filter criterion of Li et al.,
+[Pruning Filters for Efficient ConvNets](https://arxiv.org/abs/1608.08710)
+(ICLR 2017). In every layer it removes the filters with the smallest L1 norm,
+the sum of their absolute weights. Their feature maps and the kernels of the
+next layer that read them go too. The rest of the weights are kept, and the
+model is fine-tuned once. Two choices differ from the paper:
+
+- Every layer keeps the same fraction of its filters. The paper instead sets a
+  fraction per layer from a sensitivity analysis.
+- No layer goes below 4 filters. This floor is self-chosen.
+
+The sweep prunes the same base model at eight keep ratios, with three seeds
+each (the 100 % row is the unpruned base):
 
 | Filters kept | MACs | Size | F1 (val), mean ± std |
 |---:|---:|---:|---:|

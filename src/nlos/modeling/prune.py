@@ -4,6 +4,17 @@ Each convolution keeps the output channels with the largest L1 norm. A narrower 
 is rebuilt and the surviving weights are copied into it, so the pruned model really
 has fewer parameters and MACs. Unstructured pruning would only add zeros, which a
 ``.tflite`` file still stores.
+
+The criterion is the one of Li et al., "Pruning Filters for Efficient ConvNets",
+ICLR 2017 (arXiv:1608.08710):
+
+- A filter's score is the sum of its absolute weights.
+- Removing a filter also removes the next layer's kernels for that feature map.
+- Every layer is scored on its full kernel (the paper's "independent" strategy).
+- The model is pruned once, then retrained.
+
+Unlike the paper, every layer keeps the same ratio instead of one chosen by a
+per-layer sensitivity analysis.
 """
 
 from __future__ import annotations
@@ -16,7 +27,7 @@ from nlos.modeling.config import CompactConfig
 from nlos.modeling.keras import keras
 from nlos.modeling.models import build_compact
 
-MIN_FILTERS = 4
+MIN_FILTERS = 4  # self-chosen floor, not from the paper
 
 
 def _kept_channels(kernel: np.ndarray, keep_ratio: float) -> np.ndarray:
