@@ -124,7 +124,7 @@ menor es mejor.
 | Referencia float32 | CNN + BiLSTM + atención | 935 kB | 4.406.208 | 38,0 kB | 0,847 | 0,924 | 1,000 | ninguno |
 | Referencia PTQ int8 | cuantización post-entrenamiento | 251 kB | 4.406.208 | 9,5 kB | 0,844 | 0,921 | 0,635 | ninguno |
 | **Bronce** | búsqueda + QAT | 12,5 kB | 164.768 | 2,4 kB | 0,821 ± 0,009 | 0,902 | 0,025 | Bronce |
-| **Plata** | búsqueda + poda 60 % + PTQ | 9,6 kB | 73.017 | 1,4 kB | 0,828 ± 0,004 | 0,908 | 0,013 | Bronce, Plata |
+| **Plata** | búsqueda + poda 60 % + PTQ | 9,6 kB | 73.017 | 1,4 kB | 0,827 ± 0,004 | 0,908 | 0,013 | Bronce, Plata |
 | **Oro** | búsqueda + poda 50 % + PTQ | 8,3 kB | 51.008 | 1,2 kB | 0,825 ± 0,006 | 0,905 | 0,010 | Bronce, Plata, Oro |
 
 Plata y Oro son modelos distintos. Plata es el modelo podado más cercano a su
